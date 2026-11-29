@@ -1077,3 +1077,30 @@ Gerbers matched the boards, and every IC's pinout checked out).
   references, "5v", "3.3v", the board name), to clear JLCPCB's 0.153 mm
   minimum like the slot board. Heights were already 1.0 mm. DRC 0; cartridge
   Gerbers regenerated.
+
+## 2026-11-29 — Final pre-order review of both boards
+
+- **No design changes.** Both schematics ERC 0; both boards DRC 0 with
+  schematic parity (the slot's four mounting holes are the only "extra
+  footprints", as always). Board STEPs re-exported and `pcb_fit.py` run:
+  zero overlap for the cartridge board in the shell (seated and resting on
+  the lips), the slot board in the slot, and the slot board against the
+  seated cartridge. Gold pads have no paste and no bottom silkscreen; the
+  QFN's exposed pad is joined solidly to GND; nothing sits under the slot's
+  screw heads.
+- **Slot Gerbers regenerated.** The zip was made at 22:41 on 2026-11-28,
+  before the last silkscreen commit (22:51). Compared with the old zip, only
+  the bottom silkscreen changed (drill files differ only in their dates).
+  Always check the zip is newer than the board before ordering.
+- **A second back-feed path is documented, not changed in hardware.** The
+  Pi's boot-time TX (or the LinkE's idle SWIO) can lift the cartridge's 5 V
+  through the SRV05-4's diodes to VCC, and the slot's AP2112K, with EN tied
+  to its input, can then switch on. The software fix already planned (keep
+  GPIO 14 an input until PWR_EN is on) covers it; bring-up step 6 now also
+  measures the 5 V pad.
+- **Left for firmware:** the LED buffers' inputs float while the chip is in
+  reset, so firmware sends "all off" to both LED chains first thing.
+- **Not re-verified this time:** the CH32V006 QFN-20 pin table (WCH's site
+  couldn't be fetched). The pin map came from datasheet V1.8 table 2-1-1;
+  Kyle checks pins 4, 6, 12, 13, 15 and the exposed pad against it before
+  ordering.

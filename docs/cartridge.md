@@ -5,9 +5,10 @@ cartridge PCB, its contact pads, the pogo pins in the slot floor, and the
 board that carries them. The cartridge's shell, screws, ribs and detent are in
 `decisions.md` (2026-11-17 to 2026-11-20); its dimensions are in `cad/params.py`.
 
-Status, 2026-11-28: both boards are designed in KiCad and routed, and
-reviewed (`decisions.md`, 2026-11-27 and 2026-11-28). The slot board still
-needs the second review's fixes applied in KiCad (`electronics/pcb-order-checklist.md`). Gerbers are in each board's `fab/`.
+Status, 2026-11-29: both boards are designed in KiCad, routed, and
+reviewed for the last time before ordering (`decisions.md`, 2026-11-27 to
+2026-11-29). All review fixes are on the routed boards. Gerbers are in each
+board's `fab/`; order with `electronics/pcb-order-checklist.md`.
 Nothing has been ordered or printed. JLCPCB makes the bare boards only;
 Kyle buys the parts himself from `electronics/board-parts.md`. What's still
 open is under "Open".

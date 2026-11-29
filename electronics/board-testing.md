@@ -57,9 +57,18 @@ it can feed an unpowered cartridge through 1 kΩ (slot R2) + 100 Ω
 does no harm, but it can hold the chip half-awake at 2–2.7 V, so it may not
 reset cleanly when the slot turns power on.
 
+There is a second path (found in the 2026-11-29 review): the cartridge's ESD
+array (U2, SRV05-4) has a diode from each data pad to its VCC pin, which is
+the 5 V rail. TX can lift the cartridge's 5 V, and with it the slot's
+5V_CART, to about 2.5 V. The slot's 3.3 V regulator has its enable tied to
+its input, so it can switch on from that and feed the chip a couple of
+volts. The always-on WCH-LinkE's idle SWIO can do the same through R6. The
+software fixes below cover both paths.
+
 **Measure it:** cartridge seated, slot wired to the Pi, PWR_EN low. Reboot
-the Pi and watch the cartridge's 3V3 (P6 to P2) during boot and once it has
-settled.
+the Pi and watch the cartridge's 3V3 (P6 to P2) **and its 5V (P1 to P2)**
+during boot and once it has settled. Repeat with the WCH-LinkE plugged in
+over USB.
 
 - **Under about 0.5 V:** no problem.
 - **Higher:** fix it in software. Either
