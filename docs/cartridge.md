@@ -277,7 +277,7 @@ extra for countersinks.
 | Mounting hole | 0.51 min |
 | Stroke | 0.7 mid, 1.4 max (0906-8: 0.5 / 0.99) |
 | Length A (flange underside to tip) | 0906-1 4.5, -2 5.0, -3 5.51, -4 5.99, -8 3.94 |
-| Force | about 60 g at mid-stroke (published figure; 10–25 g initial) |
+| Force (spring 75) | 60 g at mid-stroke, 25 g preload (Mill-Max spring table) |
 
 - **0906-2 (A = 5.0) for all six,** on DigiKey as
   0906-2-15-20-75-14-11-0, soldered to the slot PCB at the same x positions as

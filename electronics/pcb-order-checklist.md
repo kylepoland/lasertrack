@@ -88,8 +88,11 @@ Notes:
 
 ## 4. Parts and supplies (separate order)
 
-- [ ] Everything in `board-parts.md`, for as many boards as you'll build,
-      **plus spares** (0402s are easy to lose).
+- [ ] Everything in `first-order.md` (LCSC numbers, quantities for 5
+      cartridges and 2 slots, spares included), from LCSC; pogo pins from
+      DigiKey.
+- [ ] **One shipment:** JLCPCB order shipped to LCSC's Hong Kong warehouse,
+      LCSC order combined with it at checkout (`first-order.md`, section 5).
 - [ ] Bring-up spares for the slot's R6: 0402 **100 Ω** and **0 Ω**, about
       10 each (`board-testing.md`, step 7).
 - [ ] Fuse F1 is **0.75 A hold**, not 0.5 A.

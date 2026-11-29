@@ -1100,7 +1100,38 @@ Gerbers matched the boards, and every IC's pinout checked out).
   measures the 5 V pad.
 - **Left for firmware:** the LED buffers' inputs float while the chip is in
   reset, so firmware sends "all off" to both LED chains first thing.
-- **Not re-verified this time:** the CH32V006 QFN-20 pin table (WCH's site
-  couldn't be fetched). The pin map came from datasheet V1.8 table 2-1-1;
-  Kyle checks pins 4, 6, 12, 13, 15 and the exposed pad against it before
-  ordering.
+- **Pinout:** already checked against WCH's datasheet V1.7 (2026-11-26
+  entry, table 2-1-1 and notes 4–5), and Kyle checked it himself again
+  before ordering. (This entry first said it wasn't verified; that was
+  wrong.)
+
+## 2026-11-29 — First order: pogo pins confirmed, parts from LCSC
+
+- **Pogo pins stay Mill-Max 0906-2-15-20-75-14-11-0** (DigiKey). Checked
+  against Kyle's screenshots of the Mill-Max page: length A 5.0 mm, tail
+  0.43 × 1.75 mm, spring 75 = 0.7 mm mid stroke, 1.4 mm max, 60 g at mid,
+  25 g preload. In `slot_pcb.py` (rebuilt, all overlaps 0): the flange sits on
+  the board top, under a 3.2 mm floor, so free tips stand 1.8 mm above the
+  floor. The seated pad is 1.04 mm above it, so compression is 0.76 mm,
+  0.64 mm short of the 1.4 limit. The barrel top stays 0.51 mm below the
+  floor; the 2.2 mm holes clear the 1.83 mm flange and 1.63 mm press ring;
+  the 1.75 mm tail pokes 0.15 mm out of the 1.6 mm board. Pin tip vs pad:
+  1.26 mm to spare across and 0.46 mm along the length at full end play.
+  Six pins push out with about 3.7 N.
+  **A longer pin would be worse:** 0906-3 (5.51) would compress 1.27 of
+  1.4 mm, and 0906-4 would bottom out. Board thickness doesn't change the
+  compression, because the flange and the floor both reference the board's
+  top face.
+- **Parts come from LCSC, except the pogo pins (DigiKey) and the WCH-LinkE
+  (not stocked by LCSC).** LCSC numbers are in `bom.py` and
+  `board-parts.md`. All were LCSC's own stock on 2026-11-29. Order
+  quantities, prices and the combined-shipping steps are in
+  `electronics/first-order.md`. Build target: 5 cartridges and 2 slots;
+  parts for the first order come to about $19.
+- **Buffer is TI SN74AHCT1G125DCKR** (C350557) in place of Nexperia's
+  74AHCT1G125GW, which is out of stock at LCSC. Same function, pinout and
+  SC-70-5 footprint, so the board doesn't change. Cheap copies (MDD,
+  JSMSEMI) avoided.
+- **Boards and parts ship as one box:** JLCPCB orders go to LCSC's Hong
+  Kong warehouse, and the LCSC order is combined with them at checkout
+  (LCSC help page, "Combine Your LCSC and JLCPCB Orders").
