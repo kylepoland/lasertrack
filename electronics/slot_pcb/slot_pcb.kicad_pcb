@@ -1768,7 +1768,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R5"
-			(at 0 -1.4 0)
+			(at -1.8 -0.3 0)
 			(unlocked yes)
 			(layer "B.SilkS")
 			(uuid "13ad380f-ba83-43e6-9eca-c06846f0a574")
@@ -3447,7 +3447,7 @@
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R9"
-			(at -0.01 1.8 0)
+			(at 1.737409 0.027872 0)
 			(unlocked yes)
 			(layer "B.SilkS")
 			(uuid "8fb37d0b-6c43-4444-be07-2a98f698a8ee")
