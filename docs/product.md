@@ -192,7 +192,7 @@ Decided 2026-11-18 unless marked Open. Wiring goes in `electronics/` as pin maps
 |---|---|---|
 | Raspberry Pi 4 (Kyle's) | Main board; runs FS42 and the daemon | 3.3 V logic. Only board in V1 |
 | ~~RC522 NFC reader (Kyle's)~~ | Retired 2026-11-24 once the cartridge PCB works | Replaced by the slot's pogo-pin board (`cartridge.md`) |
-| Slot pogo-pin board (custom PCB, 6× Mill-Max 0906) | Cartridge presence, ID, serial link, power and programming | Full-duplex 3.3 V UART to the Pi; 5 V and its own 3.3 V regulator feed the cartridge through load switches. See `cartridge.md` |
+| Slot pogo-pin board (custom PCB, 6× Mill-Max 0906) | Cartridge presence, ID, serial link, power and programming | Full-duplex 3.3 V UART to the Pi; 5 V through a current-limited switch (about 0.6 A) and a 3.3 V regulator fed from it. See `cartridge.md` |
 | WCH-LinkE programmer | Flashes cartridge chips through the slot | USB to the Pi |
 | 1.54" 240×240 IPS LCD (ST7789, SPI) | Cover art and progress in cartridge mode; channel number in TV mode | LCD rather than OLED: no burn-in from a channel number shown for hours. Suggested: Adafruit product 3787 (not bought) |
 | 5 push buttons + EC11 rotary encoder with push | Controls above | |

@@ -5,9 +5,11 @@ cartridge PCB, its contact pads, the pogo pins in the slot floor, and the
 board that carries them. The cartridge's shell, screws, ribs and detent are in
 `decisions.md` (2026-11-17 to 2026-11-20); its dimensions are in `cad/params.py`.
 
-Status, 2026-11-24: all of this is agreed with Kyle. Nothing has been designed
-in KiCad, ordered or printed. Exact part numbers, pin assignments and
-dimensions are still to be confirmed (see "Open").
+Status, 2026-11-28: both boards are designed in KiCad and routed, and
+reviewed (`decisions.md`, 2026-11-27). Gerbers are in each board's `fab/`.
+Nothing has been ordered or printed. JLCPCB makes the bare boards only;
+Kyle buys the parts himself from `electronics/board-parts.md`. What's still
+open is under "Open".
 
 ## Why the change
 
@@ -88,12 +90,13 @@ and add-ons.
   7.9 rather than 8.0 because JLCPCB's outline tolerance is ±0.2 mm. The four
   outline corners have 1 mm chamfers (Kyle, 2026-11-24), hidden under the
   lips; the slot PCB's corners get the same.
-- **Every part must be in stock at JLCPCB** (Kyle, 2026-11-24). Checked when
-  the BOM is made and again just before ordering; a part that isn't in stock
-  gets swapped for one that is.
-- **Fitted / not fitted is chosen at order time**, not in the design. Every
-  footprint is on the board; the BOM sent to JLCPCB lists only the parts to
-  fit. Connectors may be left off v1 to save cost.
+- **No JLCPCB assembly; Kyle buys the parts** (2026-11-27). This replaces
+  "every part must be in stock at JLCPCB" (2026-11-24). The shopping list is
+  `electronics/board-parts.md`, generated from `boards.py` by
+  `electronics/tools/bom.py`; passives are generic (value, size, rating),
+  ICs and connectors have example part numbers. The CH32V006 is sold by LCSC.
+- **Fitted / not fitted is chosen when buying and assembling**, not in the
+  design. Every footprint is on the board. Connectors may be left off v1.
 - **Order size is decided once the design is done**, from a cost comparison
   of a small prototype run against going straight to 20+.
 - **The PCB is clamped between the two cartridge halves, with no screws**
@@ -103,11 +106,11 @@ and add-ons.
 - **A small PCB in the slot instead of perfboard.** The 0906 tail is 0.43 mm
   thick and needs a 0.51 mm minimum hole. Perfboard holes are about 1 mm, so
   the pins would sit crooked; a slot PCB with about 0.6 mm holes holds them
-  straight. It also carries the 3.3 V regulator, power switches and the Pi
-  connector, and goes in the same JLCPCB order.
+  straight. It also carries the 3.3 V regulator, the current-limited switch
+  and the Pi connector, and goes in the same JLCPCB board order.
 - **Note: a staged rollout is possible but not planned.** The presence resistor on RX (4.7 kΩ) lets a
   resistor-only "dumb" cartridge share the same pads (the box measures it with
-  an ADC). With JLCPCB assembly, every cartridge can be smart from the start.
+  an ADC). The plan is still for every cartridge to be smart from the start.
 
 ## Pads (cartridge underside)
 
@@ -146,7 +149,7 @@ through the data lines, which the box's 1 kΩ series resistors limit.
 
 ## Cartridge PCB parts
 
-**Fitted** = soldered by JLCPCB. **Not fitted** = footprint only, added later.
+**Fitted** = fitted on every v1 board. **Not fitted** = footprint only, added later.
 
 | Part | Fitted? | Purpose |
 |---|---|---|
@@ -211,12 +214,12 @@ is drawn. Several jobs can also share pins (more I²C devices share the same
 two Qwiic wires; SPI devices share SCK/MOSI and need only their own CS). Pin
 assignments wait for the CH32V006 datasheet.
 
-Manufacture: JLCPCB with assembly, 4 layers (1.6 mm), ENIG finish, matte black mask, tented vias.
+Manufacture: bare boards from JLCPCB, 4 layers (1.6 mm), ENIG finish, matte black mask, tented vias, 0.3 mm via holes. Parts bought and fitted by Kyle (see `electronics/board-parts.md`).
 Layers: F.Cu signals and parts; In1 solid ground; In2 split power plane (+5V under
 the LED end, x < -6.5 mm; +3V3 under the rest); B.Cu the gold pads plus signals,
 free to route for looks. The slot board stays 2 layers.
 The estimate from 2026-11-21 was about $60–100 for 20 boards ($3–5 each),
-including US tariffs. A longer strip barely changes the price (JLCPCB's base
+including US tariffs, with assembly; bare boards cost less, parts are extra. A longer strip barely changes the price (JLCPCB's base
 price covers up to 100 × 100 mm). Get a live quote.
 
 ## Mounting the PCB
@@ -337,12 +340,24 @@ known failure point); a 2.54 mm pin strip (could bridge pads).
 
 ## Open
 
-- Routing the cartridge board, now 4 layers (the slot board is routed, 2026-11-25), then
-  Gerbers, BOM and placement files for JLCPCB.
+- **Who assembles the boards, and how.** The CH32V006 (QFN, 0.4 mm pitch,
+  exposed pad) and the 0402 parts need a stencil, solder paste and a hot
+  plate or hot air; an iron alone won't do. The slot board's parts are
+  bigger, and its pogo pins are hand-soldered in any case.
+- **Order as a panel or as single boards?** JLCPCB panelized the cartridge
+  board (10 per panel, V-cut) for assembly. Bare boards don't need it, but a
+  panel is easier to stencil and solder; decide when ordering.
+- **LED budget:** the slot limits each cartridge to about 0.6 A (TPS2553,
+  R7 43.2 kΩ) with a 0.5 A polyfuse behind it: about 8 WS2812 LEDs at full
+  white, many more at normal brightness. More LEDs means a smaller R7 and a
+  bigger fuse.
+- **Pi software for the slot board:** turn GPIO 24's pull off
+  (`gpio=24=ip,pn`), enable the UART on GPIO 14/15 with the serial console
+  off, and follow the power sequence in `electronics/slot_pcb.md`.
+- When parts arrive: check the WCH-LinkE's idle SWIO voltage with a meter
+  (only matters a little now that the slot has 1 kΩ in series).
 - The slot PCB's Pi header pins hang 8.4 mm under the slot, plus dupont
   plugs: the box risers need about 15 mm, or switch to right-angle headers.
-- JLCPCB stock and LCSC numbers for every part (only the CH32V006F8U6,
-  C42431288, is filled in so far).
 - Routing for the LED and display wires inside the cartridge shell.
 - Risers for the deeper `slot_pcb` in the box; `box.py` still uses `slot.py`.
 - Check one pin with calipers when they arrive.

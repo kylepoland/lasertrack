@@ -1,7 +1,7 @@
 # Electronics
 
-Wiring is documented as pin-map tables, one file per subsystem. Nothing is
-designed yet; the table below is the format to follow.
+Wiring is documented as pin-map tables, one file per subsystem; the table
+below is the format to follow.
 
 ## Pin-map template
 
@@ -15,7 +15,7 @@ Board: _name_ — logic level: _3.3 V / 5 V_ — powered from: _source_
 
 | Rail | Source | Loads | Estimated current |
 |---|---|---|---|
-| 5 V | Mean Well GST25 5 V 4 A supply → panel 5.5 x 2.1 jack → short barrel-to-USB-C lead → Pi USB-C | Pi 4, fan, screen backlight, cartridge LEDs (later) | ~3 A peak (Pi 4 under load ~1.5 A + USB) |
+| 5 V | Mean Well GST25 5 V 4 A supply → panel 5.5 x 2.1 jack → short barrel-to-USB-C lead → Pi USB-C | Pi 4, fan, screen backlight, cartridge (through the slot board: limited to about 0.6 A, LEDs and the cartridge's 3.3 V together) | ~3 A peak (Pi 4 under load ~1.5 A + USB) |
 | 3.3 V | Pi's regulator (pins 1, 17) | RC522, screen logic, IR receiver | < 100 mA |
 
 Parts to buy for the box: `box-parts.md`; for the cartridge and slot boards:
@@ -37,6 +37,12 @@ python3 electronics/tools/boards.py
 /Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli sch erc electronics/slot_pcb/slot_pcb.kicad_sch
 ```
 
-Project symbols and footprints (the CH32V006F8U6, the gold contact pad, the
-Mill-Max 0906 pin) are in `lib/`. Every net label on the schematic is a
+Ordering: `python3 electronics/tools/fab.py <board>.kicad_pcb` writes the
+Gerber zip for JLCPCB into the board's `fab/` (bare boards only; its BOM and
+CPL files were for JLCPCB assembly, dropped 2026-11-27). Parts come from
+`board-parts.md`, which `python3 electronics/tools/bom.py` regenerates from
+`boards.py`; it stops if a part has no entry in its order table.
+
+Project symbols and footprints (the CH32V006F8U6, the TPS2553, the gold
+contact pad, the Mill-Max 0906 pin) are in `lib/`. Every net label on the schematic is a
 connection: two pins with the same label are joined.

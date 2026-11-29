@@ -1,5 +1,9 @@
 """Export JLCPCB fabrication and assembly files for a KiCad board.
 
+Since 2026-11-27 only the Gerber zip is used: JLCPCB makes the bare boards and
+Kyle buys and fits the parts (shopping list: tools/bom.py). The BOM and CPL
+are still written, in case JLCPCB assembly comes back.
+
 Usage (from the repo root, with KiCad closed or the board saved):
     python3 electronics/tools/fab.py electronics/cartridge_pcb/cartridge_pcb.kicad_pcb
 
