@@ -1,12 +1,14 @@
-# First order: boards, stencils and parts (2026-11-29)
+# First order: boards, stencil and parts (2026-11-29)
 
 What to buy for the first build, from where, and how to get the PCB and LCSC
 orders into one shipment. Part details and why each part is there:
 `board-parts.md` (generated from `boards.py`). Board settings:
 `pcb-order-checklist.md`.
 
-**Build target:** 5 cartridge boards and 2 slot boards. JLCPCB's minimum is
-5 of each board, so 3 slot boards stay bare as spares. Quantities include
+**Build target:** 5 cartridges and 2 slots at first. Kyle orders 100
+cartridge boards (the fixed costs make a second order dearer than the risk)
+and 5 slot boards; build 2 cartridges and test them (`board-testing.md`)
+before assembling more. Quantities include
 spares: about 2× on the ICs (a QFN that bridges is quicker to replace than
 to rework), and the minimum pack, usually 100, on passives that cost under
 $0.01 each.
@@ -15,14 +17,16 @@ Prices are LCSC's own stock on 2026-11-29, at the quantity shown (not
 "Other Suppliers" listings, which add 3–7 days and minimum quantities).
 Check stock again when you order: the CH32V006 had 875 left.
 
-## 1. JLCPCB: two boards and two stencils, one checkout
+## 1. JLCPCB: two boards and one stencil, one checkout
 
 | Item | Qty | Settings |
 |---|---|---|
-| Cartridge PCB | 5 | `cartridge_pcb/fab/cartridge_pcb_gerbers.zip`; 2 layers, 1.6 mm, **ENIG**, black (matte) mask, 0.3 mm vias, **Remove mark**, single PCB (no panel) |
+| Cartridge PCB | 100 | `cartridge_pcb/fab/cartridge_pcb_gerbers.zip`; 2 layers, 1.6 mm, **ENIG**, black (matte) mask, 0.3 mm vias, **Remove mark**, single PCB (no panel) |
 | Slot PCB | 5 | `slot_pcb/fab/slot_pcb_gerbers.zip`; 2 layers, 1.6 mm, HASL lead-free, single PCB |
-| Cartridge stencil | 1 | Top only, 0.10 mm, frameless |
-| Slot stencil | 1 | Bottom only, 0.10 mm, frameless |
+| Cartridge stencil | 1 | Top only, 0.10 mm, 150 × 100 mm, frameless, electropolished |
+
+No slot stencil: its parts get paste from a syringe (`assembly.md`). Add a
+syringe of the same type 4 Sn63/Pb37 paste, with fine needles.
 
 Full settings: `pcb-order-checklist.md`, sections 2 and 3.
 
@@ -100,9 +104,9 @@ box.
 
 Rules: both orders on the **same account** (one login works on both sites),
 in the **same currency** (USD). Once combined, the shipment can't be split.
-Stencils count as JLCPCB orders and combine too.
+The stencil counts as a JLCPCB order and combines too.
 
-1. **JLCPCB first.** Put both boards and both stencils in one cart and check
+1. **JLCPCB first.** Put both boards and the stencil in one cart and check
    out once. That makes one JLCPCB shipment; combining separate JLCPCB
    orders is a request to JLCPCB support, not LCSC.
 2. **Ship the JLCPCB order to LCSC's warehouse, not to your home.** At

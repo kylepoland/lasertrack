@@ -1,6 +1,7 @@
 # Assembling the cartridge and slot boards
 
-Kyle assembles both boards himself: solder paste through a steel stencil, a
+Kyle assembles both boards himself: solder paste (through a steel stencil on
+the cartridge, from a syringe on the slot), a
 hot plate to reflow, and an iron for the through-hole parts. JLCPCB makes the
 bare boards only. Parts: `board-parts.md`. Ordering: `pcb-order-checklist.md`.
 First power-up: `board-testing.md`.
@@ -10,9 +11,11 @@ First power-up: `board-testing.md`.
 - **Single boards, edge-routed. No panel, no V-cut.** V-cut can't keep the
   1 mm corner chamfers and leaves a rough edge in a pocket with only 0.2 mm
   of clearance per side. Self-assembly doesn't need a panel.
-- **Stencils: cartridge top side only, slot bottom side only.** All the slot's
-  surface-mount parts are on its bottom; its pogo pins and headers are
-  through-hole and hand-soldered. 0.10 mm steel for both (see below).
+- **A stencil for the cartridge only (top side, 0.10 mm steel, 150 × 100 mm).**
+  The slot has no stencil (Kyle, 2026-11-29): its 16 surface-mount parts are
+  0402s, one 0603, a 1206 and two SOT-23s, and only 2 slots get built, so
+  paste from a syringe is quicker than a stencil. The cartridge's 0.4 mm
+  chip is what needs a stencil.
 - **A printed jig holds the cartridge board for stencilling,** because a
   7.9 mm strip gives the stencil nothing to rest on.
 - **A printed jig, not the slot itself, holds the pogo pins for soldering.**
@@ -71,9 +74,14 @@ most forgiving on a hot plate.
 
 ## Slot board (parts on the bottom, pins and headers through-hole)
 
-1. **Reflow the bottom first.** Stencil the bottom, place parts (U1 TPS2553,
+1. **Reflow the bottom first.** Put a small dot of paste on each pad from a
+   syringe (a fine needle, about 0.4 mm; a dot about half the pad's width;
+   less is better than more), place parts (U1 TPS2553,
    U2 AP2112K, F1, the 0402s and 0603), and reflow with the **top side down**
    on the plate. The top has only bare through-hole pads, so it sits flat.
+   As the solder melts it pulls each part onto its pads, so uneven dots don't
+   matter. (Or solder by hand: tin one pad, slide the part in, solder the
+   other end. Fine on 0402s, with flux and a fine tip.)
 2. **Pogo pins, in a printed jig.** Print a copy of the slot floor's pin
    holes (same x positions, same 2.2 mm holes, with the pocket that locates
    the board) in PETG if available. Drop the six pins in tip-down, lay the

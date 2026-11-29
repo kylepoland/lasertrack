@@ -160,10 +160,10 @@ def main():
            "cartridge's three) and **0 Ω** (UNI-ROYAL 0402WGF0000TCE, LCSC C17168); spare 330 Ω come with the cartridge's order. Swapped into the "
            "slot's R6, 330 then 100 then 0 Ω, if the WCH-LinkE won't connect through 1 kΩ "
            "(`board-testing.md`, step 7) |",
-           "| Stencils (with the PCB order) | Cartridge: top side only. Slot: bottom side only (the pogo pins and "
-           "headers are hand-soldered). 0.10 mm steel: see `pcb-order-checklist.md` |",
+           "| Stencil (with the PCB order) | Cartridge only: top side, 0.10 mm steel, 150 x 100 mm (`pcb-order-checklist.md`). "
+           "The slot gets paste from a syringe |",
            "| Assembly supplies | Solder paste, hot plate, isopropyl alcohol for cleaning flux off the gold pads, "
-           "a loupe. The QFN and 0402 parts can't be done with an iron alone (`assembly.md`) |",
+           "a loupe. The cartridge's QFN can't be done with an iron alone (`assembly.md`) |",
            ""]
     OUT.write_text("\n".join(md))
     print(f"wrote {OUT.relative_to(ROOT.parent)}")

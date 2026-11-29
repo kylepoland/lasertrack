@@ -53,7 +53,7 @@ doesn't yet (Kyle routes; `layout.py` never touches a routed board).
 | Base material | FR-4 | FR-4 |
 | Layers | 2 | 2 |
 | Dimensions | 81 × 7.9 mm (read from the Gerbers: check) | 84 × 18.6 mm (check) |
-| Quantity | Smallest offered (5) for the first order | Smallest offered (5) |
+| Quantity | **100** (Kyle, 2026-11-29: the fixed costs make a second order dearer than the risk) | Smallest offered (5) |
 | Delivery format | **Single PCB. No panel, no V-cut** | Single PCB |
 | Thickness | 1.6 mm | 1.6 mm |
 | Solder mask | Black (matte if offered) | Any: it's hidden |
@@ -78,13 +78,17 @@ Notes:
 
 ## 3. JLCPCB stencil settings (in the same order)
 
-| Setting | Cartridge | Slot |
-|---|---|---|
-| Stencil side | **Top only** | **Bottom only** (pogo pins and headers are hand-soldered) |
-| Thickness | **0.10 mm** | **0.10 mm** |
-| Type | Frameless (non-framework), sized to fit the jig | Frameless |
-| Polishing process | **Electropolishing** (JLCPCB recommends it for pitches of 0.5 mm or less; the chip is 0.4 mm, and sanding risks starved pins) | Etching (finest pitch 0.95 mm); electropolishing if it costs little more |
-| Fiducials | None | None |
+Cartridge only. **No slot stencil** (2026-11-29): its parts get paste from a
+syringe (`assembly.md`).
+
+| Setting | Cartridge |
+|---|---|
+| Stencil side | **Top only** |
+| Thickness | **0.10 mm** |
+| Size | **150 × 100 mm** (room to tape a hinge on the jig plate) |
+| Type | Frameless (non-framework) |
+| Polishing process | **Electropolishing** (JLCPCB recommends it for pitches of 0.5 mm or less; the chip is 0.4 mm, and sanding risks starved pins) |
+| Fiducials | None |
 
 ## 4. Parts and supplies (separate order)
 

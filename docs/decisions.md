@@ -1135,3 +1135,17 @@ Gerbers matched the boards, and every IC's pinout checked out).
 - **Boards and parts ship as one box:** JLCPCB orders go to LCSC's Hong
   Kong warehouse, and the LCSC order is combined with them at checkout
   (LCSC help page, "Combine Your LCSC and JLCPCB Orders").
+
+## 2026-11-29 — Order settings: 100 cartridge boards, no slot stencil
+
+- **100 cartridge boards in the first order** (Kyle). JLCPCB's fixed costs
+  (engineering fee, ENIG) make a second order dearer than the risk of a
+  mistake after five reviews. What a new board can't fix (pinout,
+  footprints, nets, pad positions against the pins) has been checked
+  repeatedly; fit is tuned on the printed parts, and programming, back-feed
+  and LED start-up are fixed on the slot board or in software. Build and
+  test 2 cartridges before assembling more. The slot board stays at 5.
+- **No stencil for the slot board** (Kyle): 16 surface-mount parts (0402s,
+  one 0603, one 1206, two SOT-23s) on 2 boards. Paste from a syringe, then
+  the hot plate, or an iron. The cartridge stencil is 150 × 100 mm so it
+  rests on the jig plate with room for a tape hinge.

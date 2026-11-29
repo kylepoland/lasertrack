@@ -329,8 +329,8 @@ known failure point); a 2.54 mm pin strip (could bridge pads).
 
 ## Open
 
-- **Assembly is decided** (2026-11-28): Kyle assembles with stencils, paste
-  and a hot plate; single edge-routed boards, no panel, no V-cut. How:
+- **Assembly is decided** (2026-11-28): Kyle assembles with paste (a stencil
+  on the cartridge, a syringe on the slot) and a hot plate; single edge-routed boards, no panel, no V-cut. How:
   `electronics/assembly.md`. Ordering: `electronics/pcb-order-checklist.md`.
   First power-up: `electronics/board-testing.md`.
 - **LED budget:** the slot limits each cartridge to about 0.6 A (TPS2553,
