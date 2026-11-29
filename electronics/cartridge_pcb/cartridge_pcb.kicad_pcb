@@ -151,7 +151,29 @@
 				)
 			)
 		)
+		(property "Note" "Box TX -> cartridge RX (PC6)"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "839847f1-9e1c-48c7-8128-3ecb864673f8")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/921fd4fb-1b4e-577f-8da7-a7d063d77c60")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -203,7 +225,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -213,6 +235,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/PAD_TX")
+			(pintype "passive")
 			(uuid "0de6d5f6-16cb-43b6-8d4b-6cfa2e6c62b9")
 		)
 		(pad "2" smd roundrect
@@ -221,6 +244,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CART_RX")
+			(pintype "passive")
 			(uuid "1ef813f1-7b1e-4dd3-a655-03c75099456d")
 		)
 		(embedded_fonts no)
@@ -300,7 +324,29 @@
 				)
 			)
 		)
+		(property "Note" "Pin 6 unconnected: on +3V3 its diode to VCC (+5V) would feed the 5 V rail while 3.3 V comes up first. The 3V3 pad's 4.7 uF absorbs ESD"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "062f9eab-af54-44f4-a699-0320ba0e32a5")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "SOT?23*")
 		(path "/5bf8f6e6-67e4-5ab0-9360-958ab5f25a72")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "3" "5" "2" "4" "6")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -514,7 +560,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -524,6 +570,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/PAD_TX")
+			(pinfunction "IO1_1")
+			(pintype "passive")
 			(uuid "21b1d5c5-cd32-47b1-86ed-d4551ea3b86f")
 		)
 		(pad "2" smd roundrect
@@ -532,6 +580,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "VN_2")
+			(pintype "passive")
 			(uuid "fafa6f82-da9b-46c4-afac-88a616965d1a")
 		)
 		(pad "3" smd roundrect
@@ -540,6 +590,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/PAD_RX")
+			(pinfunction "IO2_3")
+			(pintype "passive")
 			(uuid "1d3b6bdd-a830-422c-b747-c64789d9d685")
 		)
 		(pad "4" smd roundrect
@@ -548,6 +600,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/PAD_SWIO")
+			(pinfunction "IO3_4")
+			(pintype "passive")
 			(uuid "58e75d6b-b708-48dc-94e5-740025ce160b")
 		)
 		(pad "5" smd roundrect
@@ -556,6 +610,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+5V")
+			(pinfunction "VP_5")
+			(pintype "passive")
 			(uuid "d4f154d5-7a69-488f-ad51-68eece225f49")
 		)
 		(pad "6" smd roundrect
@@ -563,6 +619,9 @@
 			(size 1.325 0.6)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
+			(net "unconnected-(U2-IO4-Pad6)")
+			(pinfunction "IO4_6")
+			(pintype "passive+no_connect")
 			(uuid "a2587c9a-0b0e-4599-b28c-2bd3e2ccdeef")
 		)
 		(embedded_fonts no)
@@ -627,7 +686,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "Connector*:*_1x??_*")
 		(path "/5caff733-e26a-5dab-b8ba-7a679c889b79")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -668,6 +736,8 @@
 			(size 1.5 1.5)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/+5V")
+			(pinfunction "Pin_1_1")
+			(pintype "passive")
 			(uuid "5fbc97bf-6a9d-425b-903a-ad8522f55b5c")
 		)
 		(pad "2" smd rect
@@ -675,6 +745,8 @@
 			(size 1.5 1.5)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/+3V3")
+			(pinfunction "Pin_2_2")
+			(pintype "passive")
 			(uuid "44c77246-59f2-4c2c-b5df-dce7aa33f46b")
 		)
 		(pad "3" smd rect
@@ -682,6 +754,8 @@
 			(size 1.5 1.5)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/GND")
+			(pinfunction "Pin_3_3")
+			(pintype "passive")
 			(uuid "3334bc09-1154-4686-8bf9-36eaf0588bcb")
 		)
 		(pad "4" smd rect
@@ -689,6 +763,8 @@
 			(size 1.5 1.5)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "/GND")
+			(pinfunction "Pin_4_4")
+			(pintype "passive")
 			(uuid "7569cc39-113c-490a-83f3-edd82c536182")
 		)
 		(embedded_fonts no)
@@ -749,9 +825,31 @@
 				)
 			)
 		)
+		(property "Note" "Default 1-2: 5 V buffered. Cut 1-2 and bridge 2-3 for a plain 3.3 V GPIO"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b8bf4f42-5966-4098-a21a-4784c4c2ff4c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "SolderJumper*Bridged12*")
 		(path "/47346337-c2e3-5b54-8f9f-a789e3c6bd3d")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3")
+			)
+		)
 		(zone_connect 1)
-		(attr exclude_from_pos_files exclude_from_bom allow_soldermask_bridges)
+		(attr allow_soldermask_bridges)
 		(net_tie_pad_groups "1,2")
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_poly
@@ -936,6 +1034,8 @@
 			(size 1 0.5)
 			(layers "F.Cu" "F.Mask")
 			(net "/LEDA_BUF")
+			(pinfunction "A_1")
+			(pintype "passive")
 			(zone_connect 2)
 			(thermal_bridge_angle 45)
 			(options
@@ -970,6 +1070,8 @@
 			(size 1 1.5)
 			(layers "F.Cu" "F.Mask")
 			(net "/LEDA_SEL")
+			(pinfunction "C_2")
+			(pintype "passive")
 			(uuid "2a2c39ce-942f-495f-a377-9d2b6b4a7fe2")
 		)
 		(pad "3" smd custom
@@ -977,6 +1079,8 @@
 			(size 1 0.5)
 			(layers "F.Cu" "F.Mask")
 			(net "/LEDA_IO")
+			(pinfunction "B_3")
+			(pintype "passive")
 			(zone_connect 2)
 			(thermal_bridge_angle 45)
 			(options
@@ -1072,7 +1176,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/1c4f9e0f-7e09-5a22-adc8-e810d4b4beb5")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1124,7 +1237,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -1134,6 +1247,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/DBG_LED")
+			(pintype "passive")
 			(uuid "48014805-852f-4228-b34e-c941a526d51b")
 		)
 		(pad "2" smd roundrect
@@ -1142,6 +1256,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/DBG_A")
+			(pintype "passive")
 			(uuid "30ca9932-bea1-48b1-abd0-a884799a3670")
 		)
 		(embedded_fonts no)
@@ -1221,7 +1336,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/61990ea1-067f-52a6-bf7e-c22e8533421c")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1273,7 +1397,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -1283,6 +1407,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/PAD_SWIO")
+			(pintype "passive")
 			(uuid "209616f2-29a0-4b16-96cd-5ede1e55c29d")
 		)
 		(pad "2" smd roundrect
@@ -1291,6 +1416,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/SWIO")
+			(pintype "passive")
 			(uuid "dc9cf848-68bf-4b10-88a2-ce3d9a737cfb")
 		)
 		(embedded_fonts no)
@@ -1370,7 +1496,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "Connector*:*_1x??_*")
 		(path "/08dd7d2a-ff48-524c-9ae6-d3e896809a32")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1693,7 +1828,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -1703,6 +1838,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+5V")
+			(pinfunction "Pin_1_1")
+			(pintype "passive")
 			(uuid "9f65cb5d-cb73-4457-9a87-08174140b436")
 		)
 		(pad "2" smd roundrect
@@ -1711,6 +1848,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/LEDB_OUT")
+			(pinfunction "Pin_2_2")
+			(pintype "passive")
 			(uuid "011f78a1-f0eb-4057-9ef7-7fa0fa146f62")
 		)
 		(pad "3" smd roundrect
@@ -1719,6 +1858,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "Pin_3_3")
+			(pintype "passive")
 			(uuid "74b29e71-1c57-4db2-8dc7-29aa12fa97da")
 		)
 		(pad "MP" smd roundrect
@@ -1812,7 +1953,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/e5d2bbc8-3e94-5f0e-98d2-cd592610c84a")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1864,7 +2014,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -1874,6 +2024,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/LEDB_SEL")
+			(pintype "passive")
 			(uuid "5e3bc9d7-481f-460c-be1b-d6429a3730ba")
 		)
 		(pad "2" smd roundrect
@@ -1882,6 +2033,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/LEDB_OUT")
+			(pintype "passive")
 			(uuid "b91eee7d-c9b2-49c8-af91-18af0a6a8329")
 		)
 		(embedded_fonts no)
@@ -1961,7 +2113,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "Connector*:*_1x??_*")
 		(path "/0b9114fe-acbd-5592-a270-56c8216ea44c")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2284,7 +2445,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -2294,6 +2455,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+5V")
+			(pinfunction "Pin_1_1")
+			(pintype "passive")
 			(uuid "09a98a5f-ad45-4ad6-93d3-2d2fffab2240")
 		)
 		(pad "2" smd roundrect
@@ -2302,6 +2465,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/LEDA_OUT")
+			(pinfunction "Pin_2_2")
+			(pintype "passive")
 			(uuid "7dd16d1e-7575-4f45-8ebd-2d98815aecd5")
 		)
 		(pad "3" smd roundrect
@@ -2310,6 +2475,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "Pin_3_3")
+			(pintype "passive")
 			(uuid "0440f403-e459-49da-9e57-275aff93c862")
 		)
 		(pad "MP" smd roundrect
@@ -2403,7 +2570,29 @@
 				)
 			)
 		)
+		(property "Note" "Presence: pulls the box RX line low with power off. Strong enough to beat the Pi's ~50k internal pull-up on its RXD pin (0.4 V with the slot's 100k)"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b7552ce8-7308-4aa4-bdc3-949f304475ce")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/2e573847-ad29-50af-b288-50d83689a6b3")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2455,7 +2644,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -2465,6 +2654,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/PAD_RX")
+			(pintype "passive")
 			(uuid "17364cf0-a4a5-4ae3-a8a4-341b1c5407b1")
 		)
 		(pad "2" smd roundrect
@@ -2473,6 +2663,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "2a17a96e-780f-41f8-a30d-e9312c41930a")
 		)
 		(embedded_fonts no)
@@ -2544,9 +2735,31 @@
 				)
 			)
 		)
+		(property "Note" "Default 1-2: 5 V buffered. Cut 1-2 and bridge 2-3 for a plain 3.3 V GPIO"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "28f100a1-34a6-4d50-ba80-606d858a1bcc")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "SolderJumper*Bridged12*")
 		(path "/5bee13b0-0ceb-533b-b642-7ae5aae5bf00")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3")
+			)
+		)
 		(zone_connect 1)
-		(attr exclude_from_pos_files exclude_from_bom allow_soldermask_bridges)
+		(attr allow_soldermask_bridges)
 		(net_tie_pad_groups "1,2")
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_poly
@@ -2731,6 +2944,8 @@
 			(size 1 0.5)
 			(layers "F.Cu" "F.Mask")
 			(net "/LEDB_BUF")
+			(pinfunction "A_1")
+			(pintype "passive")
 			(zone_connect 2)
 			(thermal_bridge_angle 45)
 			(options
@@ -2765,6 +2980,8 @@
 			(size 1 1.5)
 			(layers "F.Cu" "F.Mask")
 			(net "/LEDB_SEL")
+			(pinfunction "C_2")
+			(pintype "passive")
 			(uuid "37d54efc-5109-43b2-b915-7cfed6361192")
 		)
 		(pad "3" smd custom
@@ -2772,6 +2989,8 @@
 			(size 1 0.5)
 			(layers "F.Cu" "F.Mask")
 			(net "/LEDB_IO")
+			(pinfunction "B_3")
+			(pintype "passive")
 			(zone_connect 2)
 			(thermal_bridge_angle 45)
 			(options
@@ -2867,7 +3086,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/ff995366-3e7d-54c5-91f0-1a4421703e41")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2919,7 +3147,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -2929,6 +3157,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+5V")
+			(pintype "passive")
 			(uuid "c9ecee73-d27f-47ea-ac1b-d2989d76f3cc")
 		)
 		(pad "2" smd roundrect
@@ -2937,6 +3166,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "62890fd2-9bab-4005-bebc-afed4ce25863")
 		)
 		(embedded_fonts no)
@@ -3017,6 +3247,16 @@
 			)
 		)
 		(path "/994a1c8a-65d5-5b39-94eb-946fcfc9e4b3")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "6" "1" "2" "3" "5" "15" "16" "17" "18" "19" "20" "4" "21" "7"
+					"8" "9" "10" "11" "12" "13" "14"
+				)
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3330,7 +3570,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -3367,6 +3607,9 @@
 			(size 0.85 0.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
+			(net "unconnected-(U1-PD7{slash}NRST-Pad1)")
+			(pinfunction "PD7/NRST_1")
+			(pintype "bidirectional+no_connect")
 			(uuid "90f831e6-e766-46b4-9fce-1056a1e21cbe")
 		)
 		(pad "2" smd roundrect
@@ -3374,6 +3617,9 @@
 			(size 0.85 0.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
+			(net "unconnected-(U1-PA1{slash}A1{slash}T1C2-Pad2)")
+			(pinfunction "PA1/A1/T1C2_2")
+			(pintype "bidirectional+no_connect")
 			(uuid "e4f281dc-76d3-4eb8-bbd2-ff0563012408")
 		)
 		(pad "3" smd roundrect
@@ -3381,6 +3627,9 @@
 			(size 0.85 0.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
+			(net "unconnected-(U1-PA2{slash}A0{slash}T1C2N-Pad3)")
+			(pinfunction "PA2/A0/T1C2N_3")
+			(pintype "bidirectional+no_connect")
 			(uuid "3cb4af7e-ffdf-48b1-a23f-3cdc1af0e0ee")
 		)
 		(pad "4" smd roundrect
@@ -3389,6 +3638,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "VSS_4")
+			(pintype "power_in")
 			(uuid "9bd5aaa8-a67a-4216-8ebb-98c9de44ff12")
 		)
 		(pad "5" smd roundrect
@@ -3396,6 +3647,9 @@
 			(size 0.85 0.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
+			(net "unconnected-(U1-PD0{slash}T1C1N{slash}SDA_1-Pad5)")
+			(pinfunction "PD0/T1C1N/SDA_1_5")
+			(pintype "bidirectional+no_connect")
 			(uuid "46c0063f-2d65-48ed-9c57-c2555899bf7d")
 		)
 		(pad "6" smd roundrect
@@ -3404,6 +3658,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pinfunction "VDD_6")
+			(pintype "power_in")
 			(uuid "e61c548d-5ce5-44c4-ae19-0ebac4a97ea7")
 		)
 		(pad "7" smd roundrect
@@ -3411,6 +3667,9 @@
 			(size 0.2 0.85)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
+			(net "unconnected-(U1-PC0{slash}T2C3{slash}TX_3-Pad7)")
+			(pinfunction "PC0/T2C3/TX_3_7")
+			(pintype "bidirectional+no_connect")
 			(uuid "938f3d73-37db-4f94-8c58-3646c21ba0cf")
 		)
 		(pad "8" smd roundrect
@@ -3418,6 +3677,9 @@
 			(size 0.2 0.85)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
+			(net "unconnected-(U1-PC1{slash}SDA{slash}RX_3-Pad8)")
+			(pinfunction "PC1/SDA/RX_3_8")
+			(pintype "bidirectional+no_connect")
 			(uuid "9e207afc-1553-45b6-8365-039455e6a01c")
 		)
 		(pad "9" smd roundrect
@@ -3425,6 +3687,9 @@
 			(size 0.2 0.85)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
+			(net "unconnected-(U1-PC2{slash}SCL-Pad9)")
+			(pinfunction "PC2/SCL_9")
+			(pintype "bidirectional+no_connect")
 			(uuid "c89ed0e7-261b-4210-8567-669b4e2937ca")
 		)
 		(pad "10" smd roundrect
@@ -3433,6 +3698,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/DBG_LED")
+			(pinfunction "PC3/T1C3_10")
+			(pintype "bidirectional")
 			(uuid "ccecd172-cc77-471b-86be-d85d1eb18a75")
 		)
 		(pad "11" smd roundrect
@@ -3440,6 +3707,9 @@
 			(size 0.85 0.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
+			(net "unconnected-(U1-PC4{slash}A2{slash}T1C4-Pad11)")
+			(pinfunction "PC4/A2/T1C4_11")
+			(pintype "bidirectional+no_connect")
 			(uuid "c319e4b6-cb9e-41be-b3a8-8e255deb4692")
 		)
 		(pad "12" smd roundrect
@@ -3448,6 +3718,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CART_TX")
+			(pinfunction "PC5/SCK/TX_6/SCL_2_12")
+			(pintype "bidirectional")
 			(uuid "76885821-ac68-46e9-95d9-c8ca197db085")
 		)
 		(pad "13" smd roundrect
@@ -3456,6 +3728,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CART_RX")
+			(pinfunction "PC6/MOSI/RX_6/SDA_2_13")
+			(pintype "bidirectional")
 			(uuid "ae9331d8-23ff-4426-8b8b-8f4e91b705fe")
 		)
 		(pad "14" smd roundrect
@@ -3463,6 +3737,9 @@
 			(size 0.85 0.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
+			(net "unconnected-(U1-PC7{slash}MISO-Pad14)")
+			(pinfunction "PC7/MISO_14")
+			(pintype "bidirectional+no_connect")
 			(uuid "34ac71b4-1dbd-4835-b865-86a40a4e53fd")
 		)
 		(pad "15" smd roundrect
@@ -3471,6 +3748,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/SWIO")
+			(pinfunction "PD1/SWIO_15")
+			(pintype "bidirectional")
 			(uuid "3453b07a-e6c4-484f-88c9-83a5c50edae2")
 		)
 		(pad "16" smd roundrect
@@ -3479,6 +3758,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/LEDA_IO")
+			(pinfunction "PD2/A3/T1C1/SCK_2_16")
+			(pintype "bidirectional")
 			(uuid "d3921e9c-2738-4bbf-9ebc-bff1e1d2fb12")
 		)
 		(pad "17" smd roundrect
@@ -3487,6 +3768,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/LEDB_IO")
+			(pinfunction "PD3/A4/T2C2/MOSI_2_17")
+			(pintype "bidirectional")
 			(uuid "186cf232-87b8-4c33-a1d2-0e52403c5d3c")
 		)
 		(pad "18" smd roundrect
@@ -3494,6 +3777,9 @@
 			(size 0.2 0.85)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
+			(net "unconnected-(U1-PD4{slash}A7{slash}SCK_4-Pad18)")
+			(pinfunction "PD4/A7/SCK_4_18")
+			(pintype "bidirectional+no_connect")
 			(uuid "cb143ea9-bc00-4f31-9dde-77917cd4fca5")
 		)
 		(pad "19" smd roundrect
@@ -3501,6 +3787,9 @@
 			(size 0.2 0.85)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
+			(net "unconnected-(U1-PD5{slash}A5{slash}TX{slash}MISO_4-Pad19)")
+			(pinfunction "PD5/A5/TX/MISO_4_19")
+			(pintype "bidirectional+no_connect")
 			(uuid "4888cda7-a73a-46cb-b40f-62b663645170")
 		)
 		(pad "20" smd roundrect
@@ -3508,6 +3797,9 @@
 			(size 0.2 0.85)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
+			(net "unconnected-(U1-PD6{slash}A6{slash}RX{slash}MOSI_4-Pad20)")
+			(pinfunction "PD6/A6/RX/MOSI_4_20")
+			(pintype "bidirectional+no_connect")
 			(uuid "25ee6d0b-2d64-4a7b-9341-65d572605384")
 		)
 		(pad "21" smd rect
@@ -3516,6 +3808,8 @@
 			(property pad_prop_heatsink)
 			(layers "F.Cu" "F.Mask")
 			(net "/GND")
+			(pinfunction "EP_21")
+			(pintype "power_in")
 			(zone_connect 2)
 			(uuid "12a7bb1e-0271-41e6-90f9-2247c4e666e8")
 		)
@@ -3596,7 +3890,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/8ec475a9-ce78-52f0-a8cc-c8fb6c6959e1")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3648,7 +3951,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -3658,6 +3961,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pintype "passive")
 			(uuid "cd7fafd6-3c7f-4bb5-b61d-d7f100eea642")
 		)
 		(pad "2" smd roundrect
@@ -3666,6 +3970,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(zone_connect 2)
 			(uuid "d9e1a19c-dd0b-4ec1-8f40-35c4ec2fbc45")
 		)
@@ -3746,7 +4051,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "LED* LED_SMD:* LED_THT:*")
 		(path "/9960137d-d55a-503e-a3a8-b12c887fb10d")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3847,7 +4161,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -3857,6 +4171,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "K_1")
+			(pintype "passive")
 			(uuid "7f1619eb-4bac-4dcf-a014-51f719edc931")
 		)
 		(pad "2" smd roundrect
@@ -3865,6 +4181,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/DBG_A")
+			(pinfunction "A_2")
+			(pintype "passive")
 			(uuid "4693a780-8f14-4a04-893c-0f443975d1ea")
 		)
 		(embedded_fonts no)
@@ -3944,7 +4262,29 @@
 				)
 			)
 		)
+		(property "Note" "3.3 V -> 5 V level shift for addressable LEDs"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "49728aa1-edbc-4a52-99a5-d5a9de048c7b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "SOT* SG-*")
 		(path "/611691b4-6ff2-5cd1-bc95-ed4f0e9cf6e8")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "2" "5" "3" "1" "4")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4208,7 +4548,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -4218,6 +4558,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "input")
 			(zone_connect 2)
 			(uuid "7e73156a-a56c-4599-ac12-0c315b2ab4ce")
 		)
@@ -4227,6 +4568,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/LEDB_IO")
+			(pintype "input")
 			(uuid "11ab45f2-cc39-44f7-b289-239f20adf3c0")
 		)
 		(pad "3" smd roundrect
@@ -4235,6 +4577,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "GND_3")
+			(pintype "power_in")
 			(uuid "ae3c6895-1381-4692-84e5-191cce16d5ee")
 		)
 		(pad "4" smd roundrect
@@ -4243,6 +4587,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/LEDB_BUF")
+			(pintype "tri_state")
 			(uuid "5a291515-3f15-4351-86d1-c97080398eb0")
 		)
 		(pad "5" smd roundrect
@@ -4251,6 +4596,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+5V")
+			(pinfunction "VCC_5")
+			(pintype "power_in")
 			(uuid "c3be03b9-686a-40d5-86c4-83076fecaa23")
 		)
 		(embedded_fonts no)
@@ -4330,7 +4677,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/3535d5ef-5bdf-5dd0-9556-02391fe8d469")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4382,7 +4738,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -4392,6 +4748,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+5V")
+			(pintype "passive")
 			(uuid "92fefc64-8594-45f4-8e21-10cea511b012")
 		)
 		(pad "2" smd roundrect
@@ -4400,6 +4757,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "adc4c106-b9a7-4a14-89de-6ebb19cb9d37")
 		)
 		(embedded_fonts no)
@@ -4479,7 +4837,29 @@
 				)
 			)
 		)
+		(property "Note" "Cartridge TX (PC5) -> box RX"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ea7e024e-c664-43b8-9fe1-43306c60bf1c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "R_*")
 		(path "/17c1b223-e009-5584-911c-a97d7bbcf903")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4531,7 +4911,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -4541,6 +4921,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/PAD_RX")
+			(pintype "passive")
 			(uuid "cdbd41d5-229f-4303-9637-b21c7adb5e32")
 		)
 		(pad "2" smd roundrect
@@ -4549,6 +4930,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/CART_TX")
+			(pintype "passive")
 			(uuid "ad901a22-dded-4d4a-b582-17dc8f78e1dd")
 		)
 		(embedded_fonts no)
@@ -4628,7 +5010,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/b2837a1f-595a-5deb-9911-7c0d474efff3")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4680,7 +5071,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -4690,6 +5081,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+3V3")
+			(pintype "passive")
 			(uuid "55ef990a-7a3e-46b8-9974-79617173d11c")
 		)
 		(pad "2" smd roundrect
@@ -4698,6 +5090,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "9715cf32-4629-466a-9627-492d469801de")
 		)
 		(embedded_fonts no)
@@ -4777,7 +5170,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/44446c8d-109b-5893-9d42-c76f53b725e2")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4829,7 +5231,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -4839,6 +5241,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/LEDA_SEL")
+			(pintype "passive")
 			(uuid "a0ede60c-ae70-4325-816d-7f2b1f14aa5b")
 		)
 		(pad "2" smd roundrect
@@ -4847,6 +5250,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/LEDA_OUT")
+			(pintype "passive")
 			(uuid "42bfbfb2-6bd2-4d74-91dc-e730ba8449c5")
 		)
 		(embedded_fonts no)
@@ -4926,7 +5330,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/2cfb1cee-6f93-5679-b424-82909b098617")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4978,7 +5391,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -4988,6 +5401,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+5V")
+			(pintype "passive")
 			(uuid "b73ae093-30ed-4e3b-a11f-deebf0c76f71")
 		)
 		(pad "2" smd roundrect
@@ -4996,6 +5410,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "passive")
 			(uuid "696ebb8e-090f-4d6c-899e-12fd1aae1efc")
 		)
 		(embedded_fonts no)
@@ -5075,7 +5490,29 @@
 				)
 			)
 		)
+		(property "Note" "3.3 V -> 5 V level shift for addressable LEDs"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3ab3d9b2-e48b-4d0d-aa70-ba441c7efc60")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property ki_fp_filters "SOT* SG-*")
 		(path "/9edd6a7e-41d8-506d-80e2-f6e3557aaac0")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "2" "5" "3" "1" "4")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -5339,7 +5776,7 @@
 			(effects
 				(font
 					(size 1 1)
-					(thickness 0.15)
+					(thickness 0.16)
 				)
 			)
 		)
@@ -5349,6 +5786,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pintype "input")
 			(uuid "f068bf69-0321-4d0e-9d07-e54bc7db70f1")
 		)
 		(pad "2" smd roundrect
@@ -5357,6 +5795,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/LEDA_IO")
+			(pintype "input")
 			(uuid "aa58f4ad-9ae2-4f30-a781-4b6af4b55fa4")
 		)
 		(pad "3" smd roundrect
@@ -5365,6 +5804,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/GND")
+			(pinfunction "GND_3")
+			(pintype "power_in")
 			(uuid "e68f37aa-739f-496d-a688-2a6db2eb9fa8")
 		)
 		(pad "4" smd roundrect
@@ -5373,6 +5814,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/LEDA_BUF")
+			(pintype "tri_state")
 			(uuid "673c25ef-9c2c-4d89-b478-59f725bb4079")
 		)
 		(pad "5" smd roundrect
@@ -5381,6 +5823,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/+5V")
+			(pinfunction "VCC_5")
+			(pintype "power_in")
 			(uuid "d493d203-8a57-4728-88d6-c998b860be90")
 		)
 		(embedded_fonts no)
@@ -5449,7 +5893,30 @@
 				(justify mirror)
 			)
 		)
+		(property "Note" "Bottom side, gold contact pad"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "1583ee51-5e30-46ef-9d46-e732c352788a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property ki_fp_filters "Pin* Test*")
 		(path "/60864323-5aa6-5802-9a7d-0706cb2952ec")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
@@ -5479,6 +5946,8 @@
 			(size 3 4)
 			(layers "B.Cu" "B.Mask")
 			(net "/+3V3")
+			(pinfunction "1_1")
+			(pintype "passive")
 			(uuid "5d137fc1-fe5b-4363-8627-885792c0bf06")
 		)
 		(embedded_fonts no)
@@ -5536,7 +6005,30 @@
 				(justify mirror)
 			)
 		)
+		(property "Note" "Bottom side, gold contact pad"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "c1b716a9-a0c1-4d5b-90f3-6536c3f44ad7")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property ki_fp_filters "Pin* Test*")
 		(path "/636f6b80-90a8-52c7-ae53-485f009004f3")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
@@ -5566,6 +6058,8 @@
 			(size 3 4)
 			(layers "B.Cu" "B.Mask")
 			(net "/PAD_RX")
+			(pinfunction "1_1")
+			(pintype "passive")
 			(uuid "86b43614-0072-4c37-a406-dded5b9d4d1e")
 		)
 		(embedded_fonts no)
@@ -5623,7 +6117,30 @@
 				(justify mirror)
 			)
 		)
+		(property "Note" "Bottom side, gold contact pad"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "ca1f510d-9355-435a-af1a-730d88feb665")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property ki_fp_filters "Pin* Test*")
 		(path "/020f3c64-5739-53e5-9f35-55234cda7860")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
@@ -5653,6 +6170,8 @@
 			(size 3 4)
 			(layers "B.Cu" "B.Mask")
 			(net "/GND")
+			(pinfunction "1_1")
+			(pintype "passive")
 			(uuid "b3eef118-7ac0-4a13-9dd6-237c30270d5b")
 		)
 		(embedded_fonts no)
@@ -5710,7 +6229,30 @@
 				(justify mirror)
 			)
 		)
+		(property "Note" "Bottom side, gold contact pad"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "306b5da1-ffdc-4f9a-b857-6c6bdfd52f41")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property ki_fp_filters "Pin* Test*")
 		(path "/b02738b0-a028-52bf-93a1-a01a9cbb89e9")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
@@ -5740,6 +6282,8 @@
 			(size 3 4)
 			(layers "B.Cu" "B.Mask")
 			(net "/PAD_TX")
+			(pinfunction "1_1")
+			(pintype "passive")
 			(uuid "173ac562-4ad4-41aa-b3af-5078cb90b9b8")
 		)
 		(embedded_fonts no)
@@ -5797,7 +6341,30 @@
 				(justify mirror)
 			)
 		)
+		(property "Note" "Bottom side, gold contact pad"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "f11f9a54-f730-40c1-9389-acd305b05563")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property ki_fp_filters "Pin* Test*")
 		(path "/8e2df54b-91ff-568b-8b38-e55b28719275")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
@@ -5827,6 +6394,8 @@
 			(size 3 4)
 			(layers "B.Cu" "B.Mask")
 			(net "/PAD_SWIO")
+			(pinfunction "1_1")
+			(pintype "passive")
 			(uuid "bfe0ef65-bfe5-4103-8942-615eb0e12f41")
 		)
 		(embedded_fonts no)
@@ -5884,7 +6453,30 @@
 				(justify mirror)
 			)
 		)
+		(property "Note" "Bottom side, gold contact pad"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "47855989-5235-41af-a161-6033faaebbc0")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property ki_fp_filters "Pin* Test*")
 		(path "/cc39a91f-5462-5391-84fd-897c49d3e4d4")
+		(sheetname "/")
+		(sheetfile "cartridge_pcb.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
@@ -5914,6 +6506,8 @@
 			(size 3 4)
 			(layers "B.Cu" "B.Mask")
 			(net "/+5V")
+			(pinfunction "1_1")
+			(pintype "passive")
 			(uuid "2197088a-590d-4bfd-b1e2-bfae2f928ed3")
 		)
 		(embedded_fonts no)
@@ -6005,7 +6599,7 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.15)
+				(thickness 0.16)
 			)
 			(justify left bottom)
 		)
@@ -6017,7 +6611,7 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.15)
+				(thickness 0.16)
 			)
 			(justify left bottom)
 		)
@@ -6029,12 +6623,12 @@
 		(effects
 			(font
 				(size 1 1)
-				(thickness 0.15)
+				(thickness 0.16)
 			)
 			(justify left bottom)
 		)
 	)
-	(gr_text "LASERTRACK CART v2"
+	(gr_text "LASERTRACK CART v1"
 		(at 150 103.4 0)
 		(layer "F.Fab")
 		(uuid "85e626b7-97ff-4a27-9301-50e7bca4ab79")

@@ -164,7 +164,9 @@ def slot_groups():
         flag("#FLG1", "+5V_PI"), flag("#FLG2", "GND"), flag("#FLG3", "+3V3_PI"), flag("#FLG4", "+5V_F"),
     ]
     power = [
-        Part("F1", "Device:Polyfuse", "0.5A hold", "Fuse:Fuse_1206_3216Metric", {"1": "+5V_PI", "2": "+5V_F"}),
+        Part("F1", "Device:Polyfuse", "0.75A hold", "Fuse:Fuse_1206_3216Metric", {"1": "+5V_PI", "2": "+5V_F"},
+             note="Backup only: U1 sets the limit (about 0.6 A). Hold is 0.75 A, above U1's 673 mA maximum, "
+                  "so a warm fuse never trips under a legitimate load (2026-11-28, was 0.5 A)"),
         C("C1", "10u", "+5V_F", fp=C0603),
         Part("U1", "lasertrack:TPS2553DBV", "TPS2553", "Package_TO_SOT_SMD:SOT-23-6",
              {"1": "+5V_F", "2": "GND", "3": "PWR_EN", "4": None, "5": "ILIM", "6": "5V_CART"},
@@ -174,10 +176,13 @@ def slot_groups():
         R("R8", "10k", "5V_CART", "GND", note="Bleeds the 5 V pin to 0 V when switched off (the TPS2553 has no output discharge)"),
         C("C3", "1u", "5V_CART"),
         Part("U2", "Regulator_Linear:AP2112K-3.3", "AP2112K-3.3", "Package_TO_SOT_SMD:SOT-23-5",
-             {"1": "5V_CART", "2": "GND", "3": "PWR_EN", "4": None, "5": "3V3_CART"},
-             note="Cartridge 3.3 V, fed from the switched 5 V so 3.3 V never leads 5 V"),
+             {"1": "5V_CART", "2": "GND", "3": "5V_CART", "4": None, "5": "3V3_CART"},
+             note="Cartridge 3.3 V, fed from the switched 5 V so 3.3 V never leads 5 V. EN tied to its own "
+                  "input (2026-11-28, was PWR_EN): U1 already switches the input, and EN never rises before VIN"),
         C("C4", "1u", "5V_CART"),
         C("C5", "1u", "3V3_CART"),
+        R("R9", "10k", "3V3_CART", "GND",
+          note="Bleeds the 3.3 V pin to 0 V when switched off, so a power cycle fully resets the cartridge chip"),
         R("R1", "100k", "PWR_EN", "GND", note="Power off while the Pi boots"),
     ]
     signals = [
@@ -206,5 +211,5 @@ if __name__ == "__main__":
     ):
         out = ROOT / name
         out.mkdir(exist_ok=True)
-        placed = write_schematic(out / f"{name}.kicad_sch", name, title, "v2" if name == "cartridge_pcb" else "v1", groups, notes=notes)
+        placed = write_schematic(out / f"{name}.kicad_sch", name, title, "v1", groups, notes=notes)
         print(f"{name}: {len(placed)} symbols")

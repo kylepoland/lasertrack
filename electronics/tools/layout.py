@@ -20,7 +20,7 @@ Rules are JLCPCB's standard process with margin: 0.15 mm clearance,
 0.2 mm tracks (0.4 mm power), 0.6/0.3 mm vias, tented. Both boards are
 2 layers with GND pours top and bottom; power runs as tracks. (The cartridge
 was 4 layers until 2026-11-28; that board is archived in
-electronics/archive/cartridge_pcb_v1_4layer/.)
+electronics/archive/cartridge_pcb_4layer_draft/.)
 Python 3.9 (KiCad's): no newer syntax here.
 """
 
@@ -71,7 +71,7 @@ CART_PLACE = {
     "J2": (-22.35, 0.2, 0, "F"),
     "U4": (-17.1, 1.4, 0, "F"), "C5": (-17.1, -1.7, 0, "F"),
     "JP3": (-14.0, 0.6, 90, "F"), "R7": (-11.9, 2, 90, "F"), "R1": (-11.9, -2, 90, "F"),
-    # Spare power pads, ESD, MCU: Kyle's v2 placement before routing (2026-11-28).
+    # Spare power pads, ESD, MCU: Kyle's placement before routing (2026-11-28).
     # He moved parts while routing; the routed board is the reference now.
     "J5": (-8.965, 0, 0, "F"),   # spare power pads, centred between R1/R7 and U2
     "U2": (-4.8, 0, 90, "F"),
@@ -297,7 +297,7 @@ if __name__ == "__main__":
     w = p.CPCB_WIDTH / 2
     build("cartridge_pcb", boards.cartridge_groups(), CART_PLACE, p.CPCB_LENGTH, -w, w,
           p.CPCB_CORNER_CHAMFER,
-          texts=[("LASERTRACK CART v2", 0.0, 3.4, pcbnew.F_Fab)])
+          texts=[("LASERTRACK CART v1", 0.0, 3.4, pcbnew.F_Fab)])
     z0, z1 = p.SPCB_Z
     build("slot_pcb", boards.slot_groups(), SLOT_PLACE, p.SPCB_LENGTH, z0 - SLOT_ZC, z1 - SLOT_ZC,
           p.SPCB_CORNER_CHAMFER,

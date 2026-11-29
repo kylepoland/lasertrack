@@ -996,3 +996,84 @@ assembly size and placement rotations no longer matter.
 - **Open:** 29 schematic-parity notes remain until Update PCB from Schematic
   is run in KiCad (no-connect pin net names, symbol "Note" fields, the solder
   jumpers' BOM flag). None affect the copper.
+
+## 2026-11-28 — Board review: slot power fixes, v1 naming, assembly plan
+
+From a full review of both boards before ordering (ERC and DRC were clean,
+Gerbers matched the boards, and every IC's pinout checked out).
+
+- **Slot F1 polyfuse is 0.75 A hold** (was 0.5 A). The fuse never set the
+  limit: U1 (TPS2553, R7 43.2 kΩ) holds the cartridge to 544–673 mA. A
+  polyfuse's hold current drops as it warms, so a 0.5 A fuse in a warm box
+  could trip at about 0.4 A, below U1's limit, and look like a random
+  dropout. 0.75 A sits above U1's maximum and still trips (I-trip about
+  1.5 A) if U1 ever fails shorted. Same 1206 footprint.
+- **R9, 10 kΩ, bleeds 3V3_CART to 0 V when off.** R8 already did this for the
+  5 V rail; without R9 the 3.3 V rail's ~6 µF leaked away slowly, so a power
+  cycle meant to reset a stuck cartridge could leave the chip half-powered.
+  Keep power off at least 0.5 s between cycles.
+- **U2 (AP2112K) enable is tied to its own input, 5V_CART** (was PWR_EN). U1
+  already switches U2's input, so the separate enable did nothing useful,
+  and on PWR_EN it rose about 1 ms before U2's input during U1's soft start.
+  Now enable can never lead the input, whatever the regulator allows.
+- These three are in `boards.py`, the slot schematic, `slot_pcb.md` and
+  `board-parts.md`. **The routed slot board still needs Update PCB from
+  Schematic and a little routing by Kyle** (listed in
+  `electronics/pcb-order-checklist.md`).
+- **The first manufactured cartridge board is v1** (Kyle). The 4-layer board
+  was never made, so it gets no version: its folder is now
+  `electronics/archive/cartridge_pcb_4layer_draft/` (was
+  `cartridge_pcb_v1_4layer/`). Schematic revision and the board's Fab text
+  say v1; the silkscreen already did. Earlier entries in this log call the
+  current board "v2" and the draft "v1": read them as "v1" and "the 4-layer
+  draft".
+- **Assembly:** Kyle assembles both boards with steel stencils, paste and a
+  hot plate. **Single edge-routed boards, no panel, no V-cut**: V-cut can't
+  keep the corner chamfers and leaves rough edges in a 0.2 mm-clearance
+  pocket. **Stencils 0.10 mm** (the chip's 0.2 mm pads release paste poorly
+  from 0.12 mm), cartridge top only, slot bottom only. A printed jig holds
+  the 7.9 mm cartridge strip flush for stencilling. **Pogo pins are soldered
+  in a printed jig, not in the slot**, because the iron's heat would soften
+  the PLA holes that align them. Details: `electronics/assembly.md`.
+- **Programming through 1.1 kΩ is untested.** If the WCH-LinkE can't connect,
+  slot R6 steps down 330 → 100 → 0 Ω; below 330 Ω, the LinkE is only
+  connected while the cartridge is powered. 100 Ω and 0 Ω spares are on the
+  shopping list. Steps: `electronics/board-testing.md`.
+- **The Pi drives UART TX from boot**, which can back-feed an unpowered
+  cartridge through 1.1 kΩ (harmless current, but may stop a clean reset).
+  Measured at bring-up; the fix, if needed, is in software
+  (`electronics/board-testing.md`, step 6).
+- New documents: `electronics/pcb-order-checklist.md` (go through before
+  ordering), `electronics/assembly.md`, `electronics/board-testing.md`.
+- Left as they are (judged fine): the ESD array 9–23 mm from the RX and
+  SWIO pads (the 100 Ω resistors protect the chip), 0.5 mm thermal spokes on
+  0402 pads (a hot plate heats evenly), ENIG on contacts that land straight
+  down without wiping, one GND wire to the Pi.
+
+## 2026-11-28 — Slot board: review fixes routed, silkscreen labels
+
+- **Kyle applied the review fixes to the routed slot board**: Update PCB from
+  Schematic (F1 0.75 A, U2 pin 3 on 5V_CART, R9 added), the PWR_EN branch to
+  U2 deleted, U2 pin 3 joined to pin 1 through two vias and a short top-layer
+  link at x = 27.5 (around GND pin 2), R9 placed right of C5. Checked: DRC 0
+  with schematic parity; only the four mounting holes show as "not in the
+  schematic", which they never are. R9's value came through blank and was
+  set to 10k.
+- **Every slot part is labelled on the silkscreen at JLCPCB's minimum: 1.0 mm
+  text, 0.16 mm stroke** (JLCPCB asks for at least 1.0 mm and 0.153 mm).
+  References sit next to their parts on the bottom, where Kyle assembles.
+  J1/J2 get pin names (5V GND TX RX EN SNS 3V3; GND SWIO) because a wrong
+  dupont wire on the Pi is the costliest mistake on this board. Pogo pins get
+  "P1 5V" … "P6 3V3" on both sides: the top is hidden once the board is in
+  the slot, but it's what Kyle sees loading pins into the soldering jig. The
+  board name went from 0.8 mm (below the minimum) to 1.0 mm. Placed by a
+  pcbnew script; checked in renders of both sides and by DRC.
+- Slot Gerbers regenerated from this board.
+- **Lesson:** a pcbnew script that loads a `.kicad_pcb` with no `.kicad_pro`
+  beside it saves KiCad's default design rules into the project file. That
+  happened once here and was restored from git straight away. Always load
+  the board from its own folder.
+- **Cartridge silkscreen stroke raised from 0.15 to 0.16 mm** (all 22 texts:
+  references, "5v", "3.3v", the board name), to clear JLCPCB's 0.153 mm
+  minimum like the slot board. Heights were already 1.0 mm. DRC 0; cartridge
+  Gerbers regenerated.

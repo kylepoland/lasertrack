@@ -33,15 +33,15 @@ Contact pads, spare power pads (J5) and solder jumpers (JP2, JP3) are copper on 
 |---|---|---|---|---|
 | 1 | U1 | TI TPS2553 current-limited power switch, SOT-23-6 | TPS2553DBVR | Not the TPS2552 (enable is active low) and not a -1 (latches off) |
 | 1 | U2 | Diodes Inc AP2112K-3.3 600 mA LDO, SOT-23-5 | AP2112K-3.3TRG1 |  |
-| 6 | P1, P2, P3, P4, P5, P6 | Mill-Max 0906-2 spring pin, solder mount | Mill-Max 0906-2-15-20-75-14-11-0 | Hand-soldered from the bottom with the board seated in the printed slot |
-| 1 | J1 | 2.54 mm male pin header, 1 x 7, straight | Any (break from a 1 x 40 strip) |  |
-| 1 | J2 | 2.54 mm male pin header, 1 x 2, straight | Any (break from a 1 x 40 strip) |  |
-| 1 | F1 | Resettable PTC fuse, 1206, I-hold 0.5 A, I-trip about 1 A, rated 6 V or more | e.g. Bourns MF-NSMF050-2 (check the datasheet) | Backup only: U1 limits the current first |
+| 6 | P1, P2, P3, P4, P5, P6 | Mill-Max 0906-2 spring pin, solder mount | Mill-Max 0906-2-15-20-75-14-11-0 | Hand-soldered from the bottom in a printed soldering jig, not in the slot itself (PLA softens near the iron). See assembly.md |
+| 1 | J1 | 2.54 mm male pin header, 1 x 7, straight | Any (break from a 1 x 40 strip) | Standard 3.0 mm short end: it goes up through the board into the slot's 2.0 mm relief groove |
+| 1 | J2 | 2.54 mm male pin header, 1 x 2, straight | Any (break from a 1 x 40 strip) | As J1 |
+| 1 | F1 | Resettable PTC fuse, 1206, I-hold 0.75 A, I-trip about 1.5 A, rated 6 V or more | e.g. Bourns MF-NSMF075-2 (check the datasheet) | Backup only: U1 sets the limit (about 0.6 A). Not 0.5 A: a warm 0.5 A fuse can trip below U1's limit |
 | 1 | C1 | 10 µF capacitor, X5R or X7R, 16 V preferred (10 V min), 0603 | ceramic, any brand | On 5 V: a 16 V part keeps more of its capacitance there |
 | 3 | C3, C4, C5 | 1 µF capacitor, X5R or X7R, 16 V preferred (10 V min), 0402 | ceramic, any brand | Two of the three sit on 5 V |
 | 2 | R1, R4 | 100 kΩ resistor | 1%, 0402, 1/16 W, any brand |  |
 | 3 | R2, R3, R6 | 1 kΩ resistor | 1%, 0402, 1/16 W, any brand |  |
-| 2 | R5, R8 | 10 kΩ resistor | 1%, 0402, 1/16 W, any brand |  |
+| 3 | R5, R8, R9 | 10 kΩ resistor | 1%, 0402, 1/16 W, any brand |  |
 | 1 | R7 | 43.2 kΩ resistor | 1% or better, 0402 (E96 value) | Sets U1's current limit, about 0.6 A: must be 1% |
 
 Mounting holes take the M3 low pan heads Kyle already has.
@@ -54,4 +54,6 @@ Mounting holes take the M3 low pan heads Kyle already has.
 | WCH-LinkE programmer | About $8. Programs cartridges through the slot's J2 |
 | Dupont jumper wires, female-female | 7 for the Pi header, 2 for the LinkE |
 | JST SH cables | Pre-made SH cables (1 mm) for the LED chains |
-| Assembly supplies, if assembling by hand | A stencil for the cartridge top side (ordered with the PCBs), solder paste, and a hot plate or hot-air tool: the QFN and 0402 parts can't be done with an iron alone |
+| Spare resistors for programming bring-up | 0402, about 10 each: **100 Ω** (extra, beyond the cartridge's three) and **0 Ω**; spare 330 Ω come with the cartridge's order. Swapped into the slot's R6, 330 then 100 then 0 Ω, if the WCH-LinkE won't connect through 1 kΩ (`board-testing.md`, step 7) |
+| Stencils (with the PCB order) | Cartridge: top side only. Slot: bottom side only (the pogo pins and headers are hand-soldered). 0.10 mm steel: see `pcb-order-checklist.md` |
+| Assembly supplies | Solder paste, hot plate, isopropyl alcohol for cleaning flux off the gold pads, a loupe. The QFN and 0402 parts can't be done with an iron alone (`assembly.md`) |

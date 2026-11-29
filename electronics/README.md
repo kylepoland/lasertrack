@@ -43,6 +43,9 @@ CPL files were for JLCPCB assembly, dropped 2026-11-27). Parts come from
 `board-parts.md`, which `python3 electronics/tools/bom.py` regenerates from
 `boards.py`; it stops if a part has no entry in its order table.
 
+Before ordering boards, go through `pcb-order-checklist.md`. Assembling
+them: `assembly.md`. First power-up: `board-testing.md`.
+
 Project symbols and footprints (the CH32V006F8U7, the TPS2553, the gold
 contact pad, the Mill-Max 0906 pin) are in `lib/`. Every net label on the schematic is a
 connection: two pins with the same label are joined.

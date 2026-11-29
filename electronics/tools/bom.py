@@ -46,15 +46,17 @@ ORDER = {
     ("LED B", boards.JST.format(n=3)): None,  # same line as LED A
     ("Pogo 5V", boards.POGO_FP): (
         "Mill-Max 0906-2 spring pin, solder mount", "Mill-Max 0906-2-15-20-75-14-11-0",
-        "Hand-soldered from the bottom with the board seated in the printed slot"),
+        "Hand-soldered from the bottom in a printed soldering jig, not in the slot itself (PLA softens near the iron). See assembly.md"),
     ("To Pi", "Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical"): (
-        "2.54 mm male pin header, 1 x 7, straight", "Any (break from a 1 x 40 strip)", ""),
+        "2.54 mm male pin header, 1 x 7, straight", "Any (break from a 1 x 40 strip)",
+        "Standard 3.0 mm short end: it goes up through the board into the slot's 2.0 mm relief groove"),
     ("WCH-LinkE", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"): (
-        "2.54 mm male pin header, 1 x 2, straight", "Any (break from a 1 x 40 strip)", ""),
+        "2.54 mm male pin header, 1 x 2, straight", "Any (break from a 1 x 40 strip)", "As J1"),
     # --- Power ---------------------------------------------------------------
-    ("0.5A hold", "Fuse:Fuse_1206_3216Metric"): (
-        "Resettable PTC fuse, 1206, I-hold 0.5 A, I-trip about 1 A, rated 6 V or more",
-        "e.g. Bourns MF-NSMF050-2 (check the datasheet)", "Backup only: U1 limits the current first"),
+    ("0.75A hold", "Fuse:Fuse_1206_3216Metric"): (
+        "Resettable PTC fuse, 1206, I-hold 0.75 A, I-trip about 1.5 A, rated 6 V or more",
+        "e.g. Bourns MF-NSMF075-2 (check the datasheet)",
+        "Backup only: U1 sets the limit (about 0.6 A). Not 0.5 A: a warm 0.5 A fuse can trip below U1's limit"),
     # --- Passives ------------------------------------------------------------
     ("100n", boards.C0402): ("100 nF capacitor, X7R, 16 V or more, 0402", CERAMIC, ""),
     ("1u", boards.C0402): ("1 µF capacitor, X5R or X7R, 16 V preferred (10 V min), 0402", CERAMIC,
@@ -147,9 +149,14 @@ def main():
            "| WCH-LinkE programmer | About $8. Programs cartridges through the slot's J2 |",
            "| Dupont jumper wires, female-female | 7 for the Pi header, 2 for the LinkE |",
            "| JST SH cables | Pre-made SH cables (1 mm) for the LED chains |",
-           "| Assembly supplies, if assembling by hand | A stencil for the cartridge top side (ordered with "
-           "the PCBs), solder paste, and a hot plate or hot-air tool: the QFN and 0402 parts can't be done "
-           "with an iron alone |",
+           "| Spare resistors for programming bring-up | 0402, about 10 each: **100 Ω** (extra, beyond the "
+           "cartridge's three) and **0 Ω**; spare 330 Ω come with the cartridge's order. Swapped into the "
+           "slot's R6, 330 then 100 then 0 Ω, if the WCH-LinkE won't connect through 1 kΩ "
+           "(`board-testing.md`, step 7) |",
+           "| Stencils (with the PCB order) | Cartridge: top side only. Slot: bottom side only (the pogo pins and "
+           "headers are hand-soldered). 0.10 mm steel: see `pcb-order-checklist.md` |",
+           "| Assembly supplies | Solder paste, hot plate, isopropyl alcohol for cleaning flux off the gold pads, "
+           "a loupe. The QFN and 0402 parts can't be done with an iron alone (`assembly.md`) |",
            ""]
     OUT.write_text("\n".join(md))
     print(f"wrote {OUT.relative_to(ROOT.parent)}")

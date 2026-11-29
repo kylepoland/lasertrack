@@ -11,16 +11,24 @@ Logic level: **3.3 V**. Powered from: the Pi's 5 V pin (which comes from the
 5 V 4 A supply). The board makes the cartridge's 3.3 V itself (AP2112K-3.3),
 so the Pi's own 3.3 V rail only feeds one 100 kΩ pull-up.
 
+Silkscreen (2026-11-28), all at JLCPCB's minimum text, 1.0 mm high with a
+0.16 mm stroke: every part's reference on the bottom, next to its part;
+J1 and J2 pin names (5V GND TX RX EN SNS 3V3, GND SWIO) above each header on
+the bottom, where the dupont wires plug in; "P1 5V" … "P6 3V3" by each
+pogo pin on both sides (top for loading the soldering jig, bottom for
+soldering); "LASERTRACK SLOT v1" on the bottom. Mounting holes are
+unlabelled.
+
 ## Pogo pins (to the cartridge pads)
 
 | Pin | x (mm) | Net | Source | Notes |
 |---|---|---|---|---|
-| P1 | −35 | 5V_CART | Pi 5 V → F1 (0.5 A polyfuse) → U1 TPS2553 current-limited switch | Off until PWR_EN. Limit about 0.6 A (R7 43.2 kΩ: 544–673 mA). R8 10 kΩ bleeds it to 0 V when off |
+| P1 | −35 | 5V_CART | Pi 5 V → F1 (0.75 A polyfuse) → U1 TPS2553 current-limited switch | Off until PWR_EN. Limit about 0.6 A (R7 43.2 kΩ: 544–673 mA), set by U1, not F1. R8 10 kΩ bleeds it to 0 V when off |
 | P2 | −21 | GND | Pi GND | |
 | P3 | −7 | POGO_TX | Pi TXD (GPIO 14) via 1 kΩ | |
 | P4 | +7 | POGO_RX | Pi RXD (GPIO 15) via 1 kΩ | 100 kΩ pull-up to Pi 3.3 V; SENSE via 10 kΩ |
-| P5 | +21 | POGO_SWIO | WCH-LinkE SWIO via 1 kΩ | The LinkE is always powered: 1 kΩ limits what it can push into an unpowered cartridge |
-| P6 | +35 | 3V3_CART | U2 AP2112K-3.3 fed from 5V_CART (after U1) | Off until PWR_EN. Fed from the switched 5 V, so it shares U1's current limit and never leads the 5 V rail |
+| P5 | +21 | POGO_SWIO | WCH-LinkE SWIO via 1 kΩ (R6) | The LinkE is always powered: 1 kΩ limits what it can push into an unpowered cartridge. If programming fails through 1.1 kΩ in total, R6 drops to 100 Ω or 0 Ω (`board-testing.md`) |
+| P6 | +35 | 3V3_CART | U2 AP2112K-3.3 fed from 5V_CART (after U1) | Off until PWR_EN: U2's enable is tied to its own input, so it turns on and off with U1. Shares U1's current limit and never leads the 5 V rail. R9 10 kΩ bleeds it to 0 V when off |
 
 ## J1 — to the Raspberry Pi (2.54 mm header, dupont wires)
 
@@ -65,9 +73,10 @@ Leave the LinkE's 3.3 V unconnected: the slot board powers the cartridge.
 4. The cartridge's firmware starts, drives its TX high (idle), and answers
    over the UART at 115200 baud.
 5. Removal: the UART goes quiet (heartbeat timeout). The Pi sets GPIO 14 back
-   to an input and PWR_EN low; R8 bleeds the 5 V rail to 0 V (about 10 ms).
+   to an input and PWR_EN low; R8 bleeds the 5 V rail and R9 the 3.3 V rail to 0 V (time constants about 120 ms and 60 ms with a cartridge in: about 12 µF and 6 µF through 10 kΩ). Keep power off at least 0.5 s before turning it on again, so the next power-on is a clean reset.
 6. A short on the pins (a key across 5V and GND while powered): U1 holds the
    current at about 0.6 A, so the Pi's 5 V rail stays up, and retries until the
-   short is gone; if it heats up, its thermal shutdown cycles it. F1 is a
-   backup in case U1 fails shorted. U1's FAULT output is not connected
+   short is gone; if it heats up, its thermal shutdown cycles it. F1 (0.75 A hold) is a
+   backup in case U1 fails shorted; its hold current sits above U1's 673 mA
+   maximum so a warm fuse never trips under a legitimate load. U1's FAULT output is not connected
    (no spare header pin); the Pi sees the cartridge stop answering instead.

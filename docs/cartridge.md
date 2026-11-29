@@ -6,7 +6,8 @@ board that carries them. The cartridge's shell, screws, ribs and detent are in
 `decisions.md` (2026-11-17 to 2026-11-20); its dimensions are in `cad/params.py`.
 
 Status, 2026-11-28: both boards are designed in KiCad and routed, and
-reviewed (`decisions.md`, 2026-11-27). Gerbers are in each board's `fab/`.
+reviewed (`decisions.md`, 2026-11-27 and 2026-11-28). The slot board still
+needs the second review's fixes applied in KiCad (`electronics/pcb-order-checklist.md`). Gerbers are in each board's `fab/`.
 Nothing has been ordered or printed. JLCPCB makes the bare boards only;
 Kyle buys the parts himself from `electronics/board-parts.md`. What's still
 open is under "Open".
@@ -59,7 +60,7 @@ and add-ons.
 - **Any display would be e-ink, not LCD** (2026-11-24). E-ink has no
   backlight, and it keeps showing its image with the power off, so a cartridge
   could show its title even on the shelf. **No screen is planned** (Kyle,
-  2026-11-28): the display connector and image flash were removed in v2.
+  2026-11-28): the display connector and image flash were removed before v1 was ordered.
 - **Flexibility over fixed functions** (2026-11-24). Every signal pin on every
   connector goes to a microcontroller pin. Any part that would lock a pin to
   one job (the LED buffers) gets a solder-jumper
@@ -171,10 +172,11 @@ No regulator: 3.3 V comes from the box (see Decided).
 
 ## Connectors (top side)
 
-Since v2 (2026-11-28) only the two LED connectors and the bare spare pads.
+Only the two LED connectors and the bare spare pads (2026-11-28).
 The e-ink display connector, the image flash and the Qwiic connector were
 removed: no screen is planned, and nothing was going to plug into Qwiic. The
-v1 board with them is archived in `electronics/archive/cartridge_pcb_v1_4layer/`.
+unmanufactured 4-layer draft with them is archived in
+`electronics/archive/cartridge_pcb_4layer_draft/`.
 
 | Connector | Pins | Default use |
 |---|---|---|
@@ -199,9 +201,9 @@ The other 12 pins are not connected. The pin map is in
 `electronics/cartridge_pcb.md`.
 
 Manufacture: bare boards from JLCPCB, 2 layers (1.6 mm), ENIG finish, matte black mask, tented vias, 0.3 mm via holes. Parts bought and fitted by Kyle (see `electronics/board-parts.md`).
-Layers (v2, 2026-11-28): F.Cu parts and most signals; B.Cu the gold pads plus
+Layers (v1, 2026-11-28): F.Cu parts and most signals; B.Cu the gold pads plus
 signals, free to route for looks; a GND pour on both; power as tracks. The
-v1 board was 4 layers (solid GND on In1, split +5V / +3V3 on In2); v2 is
+4-layer draft (solid GND on In1, split +5V / +3V3 on In2) was never made; v1 is
 2 layers now that the display and flash are gone, routed by hand by Kyle on
 2026-11-28 (0 DRC violations; Gerbers in `electronics/cartridge_pcb/fab/`).
 The estimate from 2026-11-21 was about $60–100 for 20 boards ($3–5 each),
@@ -292,11 +294,11 @@ extra for countersinks.
   the board into the 9 mm back wall at x = ±14, ±38 (4.4 mm of thread). The
   slot body is 1 mm deeper than `slot.py`'s, and parts hang under the board,
   so the slot needs taller risers in the box.
-- **Slot PCB carries** (`electronics/slot_pcb.md`): the 6 pins; a 0.5 A
+- **Slot PCB carries** (`electronics/slot_pcb.md`): the 6 pins; a 0.75 A
   polyfuse on the Pi's 5 V (backup); a TPS2553 current-limited switch for the
   cartridge's 5 V (about 0.6 A limit, soft start) with a 10 kΩ bleed; an
   AP2112K-3.3 regulator for the cartridge's 3.3 V, fed from that switched 5 V
-  and enabled by the same pin; 1 kΩ in series with the Pi's TX, RX and the
+  (its enable tied to its input), with a 10 kΩ bleed; 1 kΩ in series with the Pi's TX, RX and the
   LinkE's SWIO; a 100 kΩ pull-up and 10 kΩ sense line on RX for presence;
   headers to the Pi (GPIO 14/15 UART, GPIO 23 power enable, GPIO 24 sense)
   and to the WCH-LinkE.
@@ -326,17 +328,14 @@ known failure point); a 2.54 mm pin strip (could bridge pads).
 
 ## Open
 
-- **Who assembles the boards, and how.** The CH32V006 (QFN, 0.4 mm pitch,
-  exposed pad) and the 0402 parts need a stencil, solder paste and a hot
-  plate or hot air; an iron alone won't do. The slot board's parts are
-  bigger, and its pogo pins are hand-soldered in any case.
-- **Order as a panel or as single boards?** JLCPCB panelized the cartridge
-  board (10 per panel, V-cut) for assembly. Bare boards don't need it, but a
-  panel is easier to stencil and solder; decide when ordering.
+- **Assembly is decided** (2026-11-28): Kyle assembles with stencils, paste
+  and a hot plate; single edge-routed boards, no panel, no V-cut. How:
+  `electronics/assembly.md`. Ordering: `electronics/pcb-order-checklist.md`.
+  First power-up: `electronics/board-testing.md`.
 - **LED budget:** the slot limits each cartridge to about 0.6 A (TPS2553,
-  R7 43.2 kΩ) with a 0.5 A polyfuse behind it: about 8 WS2812 LEDs at full
-  white, many more at normal brightness. More LEDs means a smaller R7 and a
-  bigger fuse.
+  R7 43.2 kΩ) with a 0.75 A polyfuse behind it as a backup: about 8 WS2812 LEDs at full
+  white, many more at normal brightness. More LEDs means a smaller R7, and a
+  fuse whose hold current stays above U1's maximum.
 - **Pi software for the slot board:** turn GPIO 24's pull off
   (`gpio=24=ip,pn`), enable the UART on GPIO 14/15 with the serial console
   off, and follow the power sequence in `electronics/slot_pcb.md`.
