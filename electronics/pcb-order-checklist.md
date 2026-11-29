@@ -83,7 +83,7 @@ Notes:
 | Stencil side | **Top only** | **Bottom only** (pogo pins and headers are hand-soldered) |
 | Thickness | **0.10 mm** | **0.10 mm** |
 | Type | Frameless (non-framework), sized to fit the jig | Frameless |
-| Electropolishing | Yes if cheap: paste releases better from the 0.4 mm-pitch chip pads | Optional |
+| Polishing process | **Electropolishing** (JLCPCB recommends it for pitches of 0.5 mm or less; the chip is 0.4 mm, and sanding risks starved pins) | Etching (finest pitch 0.95 mm); electropolishing if it costs little more |
 | Fiducials | None | None |
 
 ## 4. Parts and supplies (separate order)
