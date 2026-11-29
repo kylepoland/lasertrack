@@ -39,8 +39,8 @@ Full settings: `pcb-order-checklist.md`, sections 2 and 3.
 | C350557 | TI SN74AHCT1G125DCKR (SC-70-5) | cart U3, U4 | 10 | 15 | $0.132 | $1.98 |
 | C160389 | JST BM03B-SRSS-TB(LF)(SN) | cart J1, J2 | 10 | 15 | $0.211 | $3.16 |
 | C2286 | KENTO KT-0603R red LED | cart D1 | 5 | 100 | $0.0077 | $0.77 |
-| C1525 | 100 nF 16 V X7R 0402 | cart C1, C4, C5 | 15 | 100 | $0.0029 | $0.29 |
-| C19666 | 4.7 µF 16 V X5R 0603 | cart C2 | 5 | 20 | $0.016 | $0.32 |
+| C71629 | Murata GRM155R71C104KA88D, 100 nF 16 V X7R 0402 | cart C1, C4, C5 | 15 | 100 | $0.0032 | $0.32 |
+| C69335 | Samsung CL10A475KA8NQNC, 4.7 µF 25 V X5R 0603 | cart C2 | 5 | 20 | $0.043 | $0.86 |
 | C92487 | 10 µF 16 V X5R 0603 | cart C3, slot C1 | 7 | 20 | $0.044 | $0.87 |
 | C25076 | 100 Ω 1% 0402 | cart R1–R3; slot R6 bring-up | 25 | 100 | $0.0011 | $0.11 |
 | C25900 | 4.7 kΩ 1% 0402 | cart R4 | 5 | 100 | $0.0016 | $0.16 |
@@ -56,9 +56,14 @@ Full settings: `pcb-order-checklist.md`, sections 2 and 3.
 | C17168 | 0 Ω 0402 | slot R6 bring-up | – | 100 | $0.0012 | $0.12 |
 | C2337 | 1 × 40 pin header, 2.54 mm (3 mm short end) | slot J1, J2 (9 pins each) | 1 | 5 | $0.163 | $0.82 |
 | C22459246 | SH 1.0 mm 3-pin cable, 200 mm, one end | LED chains | 10 | 10 | $0.091 | $0.91 |
-| | | | | | **Parts** | **≈ $18.90** |
+| | | | | | **Parts** | **≈ $19.50** |
 
 Notes:
+
+- **Substitutes (2026-11-29):** C1525 (100 nF) and C19666 (4.7 µF) were out
+  of stock at checkout, so they were swapped for the rows above. Backups if
+  those run out too: 100 nF YAGEO CC0402KRX7R7BB104 (C60474); 4.7 µF Murata
+  GRM188R61A475KE15D (C71633, 10 V, fine on 3.3 V).
 
 - **Minimums:** LCSC sells 0402 passives in 100s, the 0603 caps and fuse in
   10s or 20s, and the ICs from 1 to 10. A "Buy" of 100 is the minimum

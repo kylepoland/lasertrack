@@ -17,8 +17,8 @@ out of stock. Quantities and totals for an order: `first-order.md`.
 | 2 | U3, U4 | 74AHCT1G125 single buffer, SC-70-5 (SOT-353) | TI SN74AHCT1G125DCKR, LCSC C350557 | Must be AHCT (5 V supply, 3.3 V-compatible input), not AHC. TI's DCK part has the same pinout and footprint as Nexperia's 74AHCT1G125GW (LCSC C12495, out of stock 2026-11-29); either works |
 | 2 | J1, J2 | JST SH 3-pin vertical SMD header | JST BM03B-SRSS-TB(LF)(SN), LCSC C160389 | Mates with SHR-03V-S housings or pre-made SH cables |
 | 1 | D1 | LED, 0603, red (brightest at 1 mA) | KENTO KT-0603R, LCSC C2286 | Cathode mark toward pad 1 |
-| 3 | C1, C4, C5 | 100 nF capacitor, X7R, 16 V or more, 0402 | Samsung CL05B104KO5NNNC, LCSC C1525 |  |
-| 1 | C2 | 4.7 µF capacitor, X5R or X7R, 10 V or more, 0603 | Samsung CL10A475KO8NNNC (16 V), LCSC C19666 |  |
+| 3 | C1, C4, C5 | 100 nF capacitor, X7R, 16 V or more, 0402 | Murata GRM155R71C104KA88D, LCSC C71629 | Samsung CL05B104KO5NNNC (C1525) was out of stock 2026-11-29. Backup: YAGEO CC0402KRX7R7BB104, C60474 |
+| 1 | C2 | 4.7 µF capacitor, X5R or X7R, 10 V or more, 0603 | Samsung CL10A475KA8NQNC (25 V), LCSC C69335 | CL10A475KO8NNNC (C19666) was out of stock 2026-11-29. Backup: Murata GRM188R61A475KE15D (10 V), C71633 |
 | 1 | C3 | 10 µF capacitor, X5R or X7R, 16 V preferred (10 V min), 0603 | Samsung CL10A106MO8NQNC (16 V), LCSC C92487 | On 5 V: a 16 V part keeps more of its capacitance there |
 | 3 | R1, R2, R3 | 100 Ω resistor, 1%, 0402 | UNI-ROYAL 0402WGF1000TCE, LCSC C25076 |  |
 | 1 | R4 | 4.7 kΩ resistor, 1%, 0402 | UNI-ROYAL 0402WGF4701TCE, LCSC C25900 |  |
