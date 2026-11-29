@@ -43,7 +43,7 @@ and add-ons.
   it looks better than a tight cluster. Wide gaps also make it practically
   impossible for a pin to bridge two pads.
 - **The 3V3 pad powers the cartridge's 3.3 V parts; no regulator on the
-  cartridge** (2026-11-24). An e-ink screen, the chip and sensors draw only a
+  cartridge** (2026-11-24). The chip, LED buffers and small add-ons draw only a
   few tens of mA. The box makes that 3.3 V on the slot board from its 5 V
   supply, not from the Pi's own 3.3 V rail, so it doesn't load the Pi. That's
   one regulator in the box instead of one in every cartridge, and no jumper.
@@ -58,11 +58,11 @@ and add-ons.
   wired back to connectors on the PCB.
 - **Any display would be e-ink, not LCD** (2026-11-24). E-ink has no
   backlight, and it keeps showing its image with the power off, so a cartridge
-  could show its title even on the shelf. The display connector is laid out
-  for a standard e-ink module (see "Connectors").
+  could show its title even on the shelf. **No screen is planned** (Kyle,
+  2026-11-28): the display connector and image flash were removed in v2.
 - **Flexibility over fixed functions** (2026-11-24). Every signal pin on every
   connector goes to a microcontroller pin. Any part that would lock a pin to
-  one job (LED buffers, backlight switch, I²C pull-ups) gets a solder-jumper
+  one job (the LED buffers) gets a solder-jumper
   bypass or is left unfitted, so firmware can repurpose the pin.
 - **A debug LED on the board** (2026-11-24), for bringing up new boards.
 - **The cartridge interior is reworked to fit the PCB.** The internal ribs can
@@ -75,11 +75,14 @@ and add-ons.
 
 ### Parts and layout (agreed 2026-11-24)
 
-- **Chip: WCH CH32V006 in QFN-20, CH32V006F8U6** (LCSC C42431288, 3 × 3 mm;
+- **Chip: WCH CH32V006 in QFN-20, CH32V006F8U7** (3 × 3 mm; the F8U7 is the
+  105 °C grade of the F8U6 with the same pinout, used since 2026-11-28
+  because LCSC stocks it and not the U6;
   changed from TSSOP-20 on 2026-11-24 because the TSSOP's 6.4 × 6.5 mm doesn't
   fit the 6.5 mm component zone between the ledges). It has 62 KB flash, 8 KB RAM, 18 I/O and
   single-wire SDI programming, and runs from 2 to 5.5 V. Chosen over the
-  CH32V003 (16 KB flash, 2 KB RAM) to have room for a screen. Chosen over the
+  CH32V003 (16 KB flash, 2 KB RAM) to have room for a screen; kept after the
+  screen was dropped, since the layout and price don't change. Chosen over the
   CH32V203 because that chip needs two programming wires. If 18 I/O turns out
   too few (see the I/O budget), a larger package of the same family is the
   fallback.
@@ -129,7 +132,7 @@ and box 5V pad (LEDs, add-ons)
 | 3 | -7 | TX (box → cartridge) | Pi UART TX | Cartridge RX. Also I²C SDA if switched. |
 | 4 | 7 | RX (cartridge → box) | Pi UART RX | Cartridge TX. 4.7 kΩ to GND on the cartridge marks it present. Also I²C SCL. |
 | 5 | 21 | SWIO | WCH-LinkE SWIO | Programming and debug |
-| 6 | 35 | 3V3 | slot-board 3.3 V regulator, fed from the switched 5 V | Chip, e-ink, Qwiic devices |
+| 6 | 35 | 3V3 | slot-board 3.3 V regulator, fed from the switched 5 V | Chip and 3.3 V add-ons |
 
 "TX" and "RX" are named from the box's side.
 
@@ -153,7 +156,7 @@ through the data lines, which the box's 1 kΩ series resistors limit.
 
 | Part | Fitted? | Purpose |
 |---|---|---|
-| CH32V006F8U6 (QFN-20, 3 × 3 mm) | Yes | Microcontroller |
+| CH32V006F8U7 (QFN-20, 3 × 3 mm) | Yes | Microcontroller |
 | 100 nF capacitor beside each chip's power pin | Yes | Decoupling: a local charge store so the chip doesn't glitch when it draws current suddenly |
 | About 10 µF on 5 V, about 4.7 µF on 3V3 | Yes | Smooth the rails for LEDs and add-ons. Kept modest because the box soft-starts power. |
 | 100 Ω series resistors on TX, RX and SWIO | Yes | Limit current into the chip's pins during hot-plugging |
@@ -161,63 +164,46 @@ through the data lines, which the box's 1 kΩ series resistors limit.
 | 4.7 kΩ RX to GND | Yes | Presence detection with power off (was 100 kΩ: too weak against the Pi's internal pull-up) |
 | 2× 74AHCT1G125 buffer (SC-70, 5 V supply), with bypass jumper | Yes | Level-shifts LED data to 5 V so the LEDs read it reliably. Bypass makes the pin a plain 3.3 V GPIO. |
 | 330 Ω series resistor on each LED data line | Yes | Softens signal edges down the wire; protects the first LED |
-| 2× 4.7 kΩ I²C pull-ups, with jumper to disconnect | Yes | I²C needs them. Open the jumper if Qwiic modules bring their own, or to repurpose the pins. |
 | Debug LED + resistor on a chip pin | Yes | Firmware can blink it ("is the chip running?") |
-| W25Q32JVSS SPI flash, 4 MB (SOIC-8, 150 mil: the 128 Mbit part only comes wider) | Not fitted | Image storage for a screen. One 200×200 mono e-ink image is only 5 KB, so a few fit in the chip's own flash; this is for many images or colour. |
 | 6 ENIG pads, bottom | Yes | Contacts |
 
 No regulator: 3.3 V comes from the box (see Decided).
 
 ## Connectors (top side)
 
-All JST-SH (1 mm pitch, surface-mount, latching). They're real connectors;
-"Qwiic" is just a standard pin order on a 4-pin JST-SH. The labels below are
-each connector's default use. The signal pins are general-purpose chip pins
-that firmware can repurpose, within what each chip pin supports and as long as
-signals stay at 3.3 V.
+Since v2 (2026-11-28) only the two LED connectors and the bare spare pads.
+The e-ink display connector, the image flash and the Qwiic connector were
+removed: no screen is planned, and nothing was going to plug into Qwiic. The
+v1 board with them is archived in `electronics/archive/cartridge_pcb_v1_4layer/`.
 
 | Connector | Pins | Default use |
 |---|---|---|
-| LED A | 3: 5V, DATA, GND | Addressable LEDs (WS2812B / SK6812) anywhere in the cartridge |
-| LED B | 3: 5V, DATA, GND | Second chain |
-| Qwiic | 4: GND, 3V3, SDA, SCL | I²C sensors, buttons, small modules; off-the-shelf modules plug in |
-| Display | 8: GND, 3V3, SCK, MOSI, CS, DC, RST, BUSY (PA1 direct; the backlight MOSFET option was dropped in layout) | An e-ink module with an SPI driver board (the common 8-wire pinout). BUSY is an input that tells the chip when the panel has finished refreshing. |
-| Spare pads (bare) | Whatever GPIO is left + GND, 3V3, 5V | Anything else |
+| LED A | 3: 5V, DATA, GND (JST-SH, vertical) | Addressable LEDs (WS2812B / SK6812) anywhere in the cartridge |
+| LED B | 3: 5V, DATA, GND (JST-SH, vertical) | Second chain |
+| Spare power J5 (bare, 2 × 2) | 5V, 3V3, GND, GND | Power for add-ons, 1.2 mm between pads for hand-soldering |
 
-**Size check.** An 8-pin vertical JST-SH is about 10 mm long and 4–5 mm deep
-(exact figures from JST's datasheet at layout). On a strip about 80 mm long
-and 8 mm wide (6.5 mm usable between the ledges), the four connectors take
-about 30 mm along it and should fit the width; confirm with JST's drawing. The
-vertical housing plus a mated plug stands about 6–7 mm tall inside the
-cartridge's 62 mm cavity. The ribs are removed in `cartridge_pcb`, so nothing
-else sits in that space.
+The spare I/O pads were removed while routing (Kyle, 2026-11-28): the
+unused chip pins are left unconnected.
 
-**I/O budget.** The chip has 20 pins: 2 are power (VDD, GND) and 18
-are I/O pins firmware can control. Each wire that carries a signal to or from
-the chip uses one I/O pin:
+**I/O budget.** The chip has 18 I/O pins:
 
 | Use | Pins |
 |---|---|
 | TX, RX (pads) | 2 |
 | SWIO (pad) | 1 |
-| I²C SDA, SCL (Qwiic) | 2 |
-| SPI SCK, MOSI (display) | 2 |
-| Display CS, DC, RST, BUSY | 4 |
 | LED A, LED B data | 2 |
 | Debug LED | 1 |
-| **Planned total** | **14** |
-| Image flash later (MISO, CS) | +2 = 16 |
+| **Total** | **6** |
 
-That leaves 2–4 pins for the bare spare pads. If more are ever needed: the
-same chip comes in larger packages with more pins, chosen before the schematic
-is drawn. Several jobs can also share pins (more I²C devices share the same
-two Qwiic wires; SPI devices share SCK/MOSI and need only their own CS). Pin
-assignments wait for the CH32V006 datasheet.
+The other 12 pins are not connected. The pin map is in
+`electronics/cartridge_pcb.md`.
 
-Manufacture: bare boards from JLCPCB, 4 layers (1.6 mm), ENIG finish, matte black mask, tented vias, 0.3 mm via holes. Parts bought and fitted by Kyle (see `electronics/board-parts.md`).
-Layers: F.Cu signals and parts; In1 solid ground; In2 split power plane (+5V under
-the LED end, x < -6.5 mm; +3V3 under the rest); B.Cu the gold pads plus signals,
-free to route for looks. The slot board stays 2 layers.
+Manufacture: bare boards from JLCPCB, 2 layers (1.6 mm), ENIG finish, matte black mask, tented vias, 0.3 mm via holes. Parts bought and fitted by Kyle (see `electronics/board-parts.md`).
+Layers (v2, 2026-11-28): F.Cu parts and most signals; B.Cu the gold pads plus
+signals, free to route for looks; a GND pour on both; power as tracks. The
+v1 board was 4 layers (solid GND on In1, split +5V / +3V3 on In2); v2 is
+2 layers now that the display and flash are gone, routed by hand by Kyle on
+2026-11-28 (0 DRC violations; Gerbers in `electronics/cartridge_pcb/fab/`).
 The estimate from 2026-11-21 was about $60–100 for 20 boards ($3–5 each),
 including US tariffs, with assembly; bare boards cost less, parts are extra. A longer strip barely changes the price (JLCPCB's base
 price covers up to 100 × 100 mm). Get a live quote.
@@ -358,9 +344,8 @@ known failure point); a 2.54 mm pin strip (could bridge pads).
   (only matters a little now that the slot has 1 kΩ in series).
 - The slot PCB's Pi header pins hang 8.4 mm under the slot, plus dupont
   plugs: the box risers need about 15 mm, or switch to right-angle headers.
-- Routing for the LED and display wires inside the cartridge shell.
+- Routing for the LED wires inside the cartridge shell.
 - Risers for the deeper `slot_pcb` in the box; `box.py` still uses `slot.py`.
 - Check one pin with calipers when they arrive.
 - Cartridge firmware: a PlatformIO project in `firmware/` (ch32v003fun
   toolchain or WCH's SDK). The box protocol: ID, LED commands, storage, updates.
-- E-ink module choice, if and when.

@@ -1,0 +1,85 @@
+(footprint "SparePads_2x2_P2.7mm"
+	(version 20240108)
+	(generator "lasertrack_gen")
+	(layer "F.Cu")
+	(descr "2 x 2 bare pads, 2.7 mm pitch, for wires")
+	(attr smd)
+	(property "Reference"
+		"REF**"
+		(at 0 -3 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+		)
+	)
+	(property "Value"
+		"SparePads_2x2_P2.7mm"
+		(at 0 3 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 1.0 1.0)
+			)
+		)
+	)
+	(pad "1"
+		smd
+		rect
+		(at -1.35 -1.35)
+		(size 1.5 1.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "2"
+		smd
+		rect
+		(at 1.35 -1.35)
+		(size 1.5 1.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "3"
+		smd
+		rect
+		(at -1.35 1.35)
+		(size 1.5 1.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "4"
+		smd
+		rect
+		(at 1.35 1.35)
+		(size 1.5 1.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(fp_rect
+		(start -2.35 -2.35)
+		(end 2.35 2.35)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+	)
+	(fp_rect
+		(start -2.1 -2.1)
+		(end 2.1 2.1)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+	)
+	(fp_circle
+		(center -2.45 -2.1)
+		(end -2.35 -2.1)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+	)
+)

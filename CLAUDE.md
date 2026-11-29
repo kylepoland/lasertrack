@@ -55,7 +55,8 @@ The PCBs are KiCad projects in `electronics/`, generated from
 KiCad's own Python: `electronics/tools/layout.py` (see its docstring), then
 `kicad-cli pcb drc`. Routing is done by hand in KiCad (Kyle routes), so
 `layout.py` skips any board that already has tracks; change a routed board's
-parts with Update PCB from Schematic, never by rebuilding it. After exporting each board to STEP,
+parts with Update PCB from Schematic, never by rebuilding it. Retired boards are kept in
+`electronics/archive/` (see its README). After exporting each board to STEP,
 `uv run python models/pcb_fit.py` checks the boards, parts included, against
 the printed parts. The Gerber zip for the board order comes from
 `python3 electronics/tools/fab.py <board>.kicad_pcb`, into the board's `fab/`

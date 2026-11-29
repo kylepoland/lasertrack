@@ -8,7 +8,7 @@ electronics/lib/. Then check them:
   kicad-cli sch erc electronics/slot_pcb/slot_pcb.kicad_sch
 
 Design notes, part choices and the reasons are in docs/cartridge.md; the pin
-map is in electronics/cartridge_pcb.md. Pin functions of the CH32V006F8U6 come
+map is in electronics/cartridge_pcb.md. Pin functions of the CH32V006F8U7 come
 from WCH's CH32V006 datasheet V1.8, table 2-1-1 (QFN20 column).
 """
 
@@ -62,8 +62,8 @@ def mcu_symbol():
              ("13", "PC6/MOSI/RX_6/SDA_2", io), ("14", "PC7/MISO", io)]
     bottom = [("4", "VSS", pw), ("21", "EP", pw)]
     return ic_symbol(
-        "CH32V006F8U6", "U", MCU_FP, left, right, bottom=bottom, width=50.8,
-        descr="WCH CH32V006F8U6 RISC-V MCU, 62K flash, 8K RAM, QFN-20 3x3 mm, 0.4 mm pitch. "
+        "CH32V006F8U7", "U", MCU_FP, left, right, bottom=bottom, width=50.8,
+        descr="WCH CH32V006F8U7 RISC-V MCU, 62K flash, 8K RAM, QFN-20 3x3 mm, 0.4 mm pitch, -40..105 C. "
               "Exposed pad is VSS. PD7 is also the reset pin and is bonded to PA4 inside the chip.",
         datasheet="https://www.wch-ic.com/products/CH32V006.html")
 
@@ -84,7 +84,8 @@ def write_library():
     contact_pad_footprint("ContactPad_3x4mm", 3.0, 4.0)
     # Mill-Max 0906: tail 0.43 dia (0.51 min hole), flange 1.83.
     pogo_footprint("MillMax_0906_TH", 0.6, 1.2, 1.83)
-    pad_grid_footprint("SparePads_2x3_P1.5mm", cols=3, rows=2, pitch=1.5, pad=1.1)
+    # Spare pads for hand-soldered wires: 1.2 mm gaps between pads (was 0.4 mm).
+    pad_grid_footprint("SparePads_2x2_P2.7mm", cols=2, rows=2, pitch=2.7, pad=1.5)
 
 
 # --- Cartridge PCB ------------------------------------------------------------
@@ -109,13 +110,14 @@ def cartridge_groups():
         flag("#FLG1", "+5V"), flag("#FLG2", "+3V3"), flag("#FLG3", "GND"),
     ]
     mcu = [
-        Part("U1", "lasertrack:CH32V006F8U6", "CH32V006F8U6", MCU_FP, {
+        # Unused I/O pins are left unconnected (Kyle removed the spare I/O pads while
+        # routing, 2026-11-28); firmware sets them as inputs with a pull.
+        Part("U1", "lasertrack:CH32V006F8U7", "CH32V006F8U7", MCU_FP, {
             "6": "+3V3", "4": "GND", "21": "GND",
-            "1": "SPARE_PD7", "2": "DISP_BUSY", "3": "SPARE_PA2", "5": "DISP_RST",
-            "15": "SWIO", "16": "LEDA_IO", "17": "LEDB_IO", "18": "SPI_SCK", "19": "SPI_MISO",
-            "20": "SPI_MOSI", "7": "DISP_CS", "8": "QW_SDA", "9": "QW_SCL", "10": "DBG_LED",
-            "11": "DISP_DC", "12": "CART_TX", "13": "CART_RX", "14": "FLASH_CS"},
-            fields={"LCSC": "C42431288"}),
+            "1": None, "2": None, "3": None, "5": None,
+            "15": "SWIO", "16": "LEDA_IO", "17": "LEDB_IO", "18": None, "19": None,
+            "20": None, "7": None, "8": None, "9": None, "10": "DBG_LED",
+            "11": None, "12": "CART_TX", "13": "CART_RX", "14": None}),
         C("C1", "100n", "+3V3"),
         C("C2", "4.7u", "+3V3", fp=C0603),
         C("C3", "10u", "+5V", fp=C0603),
@@ -138,33 +140,13 @@ def cartridge_groups():
         ]
 
     leds = led_chain("A", "J1", "U3", "C4", "JP2", "R6") + led_chain("B", "J2", "U4", "C5", "JP3", "R7")
-    qwiic = [
-        conn("J3", "Qwiic", ["GND", "+3V3", "QW_SDA", "QW_SCL"], JST.format(n=4)),
-        R("R8", "4.7k", "QW_SDA", "QW_PU"),
-        R("R9", "4.7k", "QW_SCL", "QW_PU"),
-        Part("JP1", "Jumper:SolderJumper_2_Bridged", "I2C pull-ups", JUMP2, {"1": "QW_PU", "2": "+3V3"},
-             note="Cut to disconnect the pull-ups"),
-    ]
-    display = [
-        conn("J4", "Display (e-ink)",
-             ["GND", "+3V3", "SPI_SCK", "SPI_MOSI", "DISP_CS", "DISP_DC", "DISP_RST", "DISP_BUSY"],
-             JST.format(n=8)),
-    ]
-    flash = [
-        Part("U5", "Memory_Flash:W25Q32JVSS", "W25Q32JVSS", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
-             {"1": "FLASH_CS", "2": "SPI_MISO", "3": "+3V3", "4": "GND", "5": "SPI_MOSI", "6": "SPI_SCK",
-              "7": "+3V3", "8": "+3V3"}, dnp=True, note="Image storage, 4 MB. WP and HOLD tied high"),
-        C("C6", "100n", "+3V3", dnp=True),
-    ]
-    spare = [conn("J5", "Spare pads", ["SPI_MISO", "SPARE_PD7", "SPARE_PA2", "+3V3", "+5V", "GND"],
-                  "lasertrack:SparePads_2x3_P1.5mm")]
+    # J5: power for add-ons, near the 5V and GND contact pads. Pads 1-2 are the
+    # top row (5V toward the LED end), 3-4 the bottom row.
+    spare = [conn("J5", "Spare power", ["+5V", "+3V3", "GND", "GND"], "lasertrack:SparePads_2x2_P2.7mm")]
     return [("Contact pads (bottom), protection, presence", contacts),
             ("Microcontroller, decoupling, debug LED", mcu),
             ("LED chains", leds),
-            ("Qwiic (I2C)", qwiic),
-            ("Display connector (e-ink)", display),
-            ("Image flash (not fitted)", flash),
-            ("Spare pads", spare)]
+            ("Spare power pads", spare)]
 
 
 # --- Slot PCB -----------------------------------------------------------------
@@ -216,7 +198,7 @@ if __name__ == "__main__":
         ("cartridge_pcb", "LaserTrack cartridge PCB", cartridge_groups(), (
             "Logic 3.3 V from the 3V3 pad; 5 V pad feeds LED chains and add-ons. Pin map: electronics/cartridge_pcb.md",
             "UART to the box on PC5 (TX) / PC6 (RX) = USART1 remap 6; the same pins are I2C remap 2 (SCL/SDA).",
-            "SPI remap 4: SCK PD4, MOSI PD6, MISO PD5. Not-fitted parts are marked DNP.")),
+            "Spare power pads J5: 5V, 3V3, GND. Unused chip pins: no connect.")),
         ("slot_pcb", "LaserTrack slot PCB", slot_groups(), (
             "Pogo pins are through-hole, hand-soldered; everything else is SMD on the bottom side.",
             "Pi: 5V pin 2, GND pin 6, TXD GPIO14 pin 8, RXD GPIO15 pin 10, PWR_EN GPIO23 pin 16, SENSE GPIO24 pin 18, 3V3 pin 17.",
@@ -224,5 +206,5 @@ if __name__ == "__main__":
     ):
         out = ROOT / name
         out.mkdir(exist_ok=True)
-        placed = write_schematic(out / f"{name}.kicad_sch", name, title, "v1", groups, notes=notes)
+        placed = write_schematic(out / f"{name}.kicad_sch", name, title, "v2" if name == "cartridge_pcb" else "v1", groups, notes=notes)
         print(f"{name}: {len(placed)} symbols")

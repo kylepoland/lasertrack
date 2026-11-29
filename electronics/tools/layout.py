@@ -5,8 +5,9 @@ Run with KiCad's own Python (it has the pcbnew module), from the repo root:
       electronics/tools/layout.py
 Writes electronics/cartridge_pcb/cartridge_pcb.kicad_pcb and
 electronics/slot_pcb/slot_pcb.kicad_pcb. Routing is not done here: it is done
-by hand in KiCad, so a board that already has tracks is skipped (pass --force
-to rebuild it and lose them). Change a routed board's parts with
+by hand in KiCad, so a board that already has tracks is skipped. To rebuild
+one anyway and lose its routing, name it: --force cartridge_pcb (a bare
+--force does nothing, so it can't hit the other board by accident). Change a routed board's parts with
 Tools > Update PCB from Schematic instead.
 
 Board coordinates (mm): the board centre is at (150, 100). x is the CAD x
@@ -16,9 +17,10 @@ front (label side, CAD +Z) on both boards, -y the back. Outline, pad and pin
 positions come from cad/params.py, so the boards match the CAD.
 
 Rules are JLCPCB's standard process with margin: 0.15 mm clearance,
-0.2 mm tracks (0.4 mm power), 0.6/0.3 mm vias, tented. The slot board is
-2 layers (GND pours top and bottom); the cartridge is 4 layers: signals on
-the outer layers, solid GND on In1, split +5V / +3V3 plane on In2.
+0.2 mm tracks (0.4 mm power), 0.6/0.3 mm vias, tented. Both boards are
+2 layers with GND pours top and bottom; power runs as tracks. (The cartridge
+was 4 layers until 2026-11-28; that board is archived in
+electronics/archive/cartridge_pcb_v1_4layer/.)
 Python 3.9 (KiCad's): no newer syntax here.
 """
 
@@ -69,34 +71,17 @@ CART_PLACE = {
     "J2": (-22.35, 0.2, 0, "F"),
     "U4": (-17.1, 1.4, 0, "F"), "C5": (-17.1, -1.7, 0, "F"),
     "JP3": (-14.0, 0.6, 90, "F"), "R7": (-11.9, 2, 90, "F"), "R1": (-11.9, -2, 90, "F"),
-    # Spare pads, ESD, MCU
-    "J5": (-8.9, 0, 0, "F"),
+    # Spare power pads, ESD, MCU: Kyle's v2 placement before routing (2026-11-28).
+    # He moved parts while routing; the routed board is the reference now.
+    "J5": (-8.965, 0, 0, "F"),   # spare power pads, centred between R1/R7 and U2
     "U2": (-4.8, 0, 90, "F"),
-    "C1": (-2.37, 1.2, 90, "F"),
-    "U1": (0.5, 0, 0, "F"),
-    "C2": (3.7, 0, 90, "F"), "R3": (3.7, 2.6, 0, "F"), "R5": (3.7, -2.6, 0, "F"),
-    "C3": (5.75, 1.4, 90, "F"), "C6": (5.75, -1.9, 90, "F"),
-    "D1": (7.8, 0, 90, "F"), "R2": (7.8, 2.55, 0, "F"), "R4": (7.8, -2.55, 0, "F"),
-    # Qwiic pull-ups, display, flash, Qwiic
-    "R8": (10.7, 2.55, 0, "F"), "JP1": (10.7, 0, 0, "F"), "R9": (10.7, -2.55, 0, "F"),
-    "J4": (18.55, 0, 0, "F"),
-    "U5": (28.35, 0.3, 0, "F"),
-    "J3": (36.2, 0.2, 0, "F"),
+    "C1": (-2.37, 1.2, 90, "F"), "C3": (-2.0, -1.775, 90, "F"),
+    "U1": (7.05, 0, 0, "F"),
+    "C2": (10.95, 0, 90, "F"), "R3": (10.95, 2.6, 0, "F"), "R5": (10.95, -2.6, 0, "F"),
+    "D1": (15.05, 0, 90, "F"), "R2": (15.05, 2.55, 0, "F"), "R4": (15.05, -2.55, 0, "F"),
 }
 for i, x in enumerate(p.CPAD_X):
     CART_PLACE[f"TP{i + 1}"] = (x, 0.0, 0, "B")
-
-# Cartridge planes (4 layers): In1 is solid ground; In2 is split, +5V under
-# the LED end (pad 1, LED connectors and buffers, J5, U2, C3 by track) and
-# +3V3 under the rest. The outer layers have no pours: all signal, and the pad
-# side is free to route for looks.
-CART_SPLIT_X = -6.5     # In2 split between the 5 V and 3.3 V planes
-CART_SPLIT_GAP = 0.5
-CART_PLANES = [
-    ("GND", pcbnew.In1_Cu, None, None),
-    ("+5V", pcbnew.In2_Cu, None, CART_SPLIT_X - CART_SPLIT_GAP / 2),
-    ("+3V3", pcbnew.In2_Cu, CART_SPLIT_X + CART_SPLIT_GAP / 2, None),
-]
 
 # Slot board: x -42..42, y -9.3..9.3 (CAD z -8.3..10.3 -> y = z - 1.0). Pins on
 # top at the pad positions; everything else on the bottom (the top sits
@@ -228,8 +213,9 @@ def routed(project):
 def build(project, groups, place, length, y0, y1, chamfer, texts=(), zones=True, holes=(),
           layers=2, planes=None):
     """planes: [(net, layer, x0, x1)] copper pours. None = GND on both outer layers."""
-    if routed(project) and "--force" not in sys.argv:
-        print(f"{project}: already routed by hand, skipped (--force rebuilds it and loses the routing)")
+    forced = "--force" in sys.argv and project in sys.argv
+    if routed(project) and not forced:
+        print(f"{project}: already routed by hand, skipped (--force {project} rebuilds it and loses the routing)")
         return None
     board = pcbnew.BOARD()
     rules(board, layers)
@@ -311,8 +297,7 @@ if __name__ == "__main__":
     w = p.CPCB_WIDTH / 2
     build("cartridge_pcb", boards.cartridge_groups(), CART_PLACE, p.CPCB_LENGTH, -w, w,
           p.CPCB_CORNER_CHAMFER,
-          texts=[("LASERTRACK CART v1", 0.0, 3.4, pcbnew.F_Fab)],
-          layers=4, planes=CART_PLANES)
+          texts=[("LASERTRACK CART v2", 0.0, 3.4, pcbnew.F_Fab)])
     z0, z1 = p.SPCB_Z
     build("slot_pcb", boards.slot_groups(), SLOT_PLACE, p.SPCB_LENGTH, z0 - SLOT_ZC, z1 - SLOT_ZC,
           p.SPCB_CORNER_CHAMFER,

@@ -17,7 +17,7 @@ attributes, silkscreen clipped by the solder mask, Excellon drill in mm with
 separate PTH / NPTH files. Zones are refilled before plotting.
 
 Left out of the BOM and CPL (not parts JLCPCB places): DNP parts, contact
-pads (TP*, gold copper on the board), spare pads (J5), solder jumpers (JP*).
+pads (TP*, gold copper on the board), spare power pads (J5), solder jumpers (JP*).
 Parts with no LCSC number stay in the BOM with that column blank; JLCPCB's
 upload page tries to match them (by Comment and Footprint) and lets you choose. Check every part's
 rotation in JLCPCB's placement preview: KiCad and JLCPCB disagree on some

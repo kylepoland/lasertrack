@@ -928,3 +928,71 @@ assembly size and placement rotations no longer matter.
   brief and limited by the 100 Ω resistors. Ratings: VRWM 5 V, VBR 6 V min
   (1 mA), leakage 5 µA max at 5 V, so a 5.1–5.25 V Pi supply only adds a few
   µA of leakage.
+
+## 2026-11-28 — Cartridge PCB v2: no screen, no Qwiic, 2 layers
+
+- **Removed the e-ink display connector (J4), the image flash (U5, C6) and
+  the Qwiic connector with its pull-ups and jumper (J3, R8, R9, JP1).** Kyle
+  doesn't plan a screen, and nothing was going to plug into Qwiic. The
+  footprints cost nothing on bare boards, but they took most of the strip's
+  width and length and added SPI and I²C routing. Supersedes "Displays would
+  be e-ink" and the room-for-add-ons part of 2026-11-24 as far as the board
+  goes.
+- **Spare pads (J5) now carry PC1 / PC2 (the chip's default I²C pins) and
+  PA2 (ADC),** so a button, sensor or I²C module can still be wired in. No
+  pull-ups on the board: the chip's internal ones or a module's own. PD7
+  (also NRST) and PD5 left the pads; 9 chip pins are now unconnected, set as
+  pulled inputs in firmware.
+- **Chip is the CH32V006F8U7**, the 105 °C grade of the F8U6 with the same
+  QFN-20 pinout: LCSC stocks the U7, not the U6. Kept the CH32V006 over the
+  CH32V003 even without a screen: same footprint and placement, about the
+  same price, more room for LED animations.
+- **2 layers, to try** (was 4, 2026-11-25): with the display and flash gone
+  there's far less to route. GND pours top and bottom, power as tracks. Back
+  to 4 layers if Kyle's hand routing doesn't close.
+- **The routed 4-layer v1 is archived** in
+  `electronics/archive/cartridge_pcb_v1_4layer/` (schematic, board, Gerbers),
+  with its library paths pointed two levels up so it still opens. The v2
+  board was regenerated unrouted by `layout.py`, same placement as v1 minus
+  the removed parts; x > 10 mm is now empty.
+- **Every free chip pin goes to a spare pad** (Kyle, same day): a second
+  bare-pad grid, J6 (2 × 5, 1.5 mm), carries the nine pins that were left
+  unconnected (PD7, PA1, PD0, PC0, PC4, PC7, PD4, PD5, PD6) plus GND. J5
+  stays as it was so Kyle's placement holds. PD7 is also NRST: pulling that
+  pad low resets the chip until firmware turns reset off. The board was
+  regenerated with `layout.py` (J6 at x = 24), keeping Kyle's part moves,
+  which are now in its placement table.
+- **`layout.py --force` now has to name the board** (`--force cartridge_pcb`):
+  a bare `--force` rebuilt the routed slot board too, which was restored from
+  git straight away.
+- **Spare pads regrouped with wider spacing** (Kyle, same day): J5 on the
+  left is now power only (5V, 3V3, GND, GND; 2 × 2 at 2.7 mm, 1.5 mm pads),
+  near the 5V and GND contact pads. J6 on the right holds all 12 free chip
+  pins and two GND (2 × 7 at 3.0 mm, 1.8 mm pads, x ≈ 16.6–36.4). Both leave
+  1.2 mm between pads instead of 0.4 mm, for hand-soldering wires. J5's
+  pitch is what fits between R1/R7 and U2. J6 is flat copper, so it may sit
+  over the detent zone, where tall parts can't.
+- **v2 routed on 2 layers; spare I/O pads dropped** (Kyle, same day). He
+  routed the board by hand on 2 layers (231 tracks, 45 vias) and deleted J6
+  to keep things simple; only the J5 power pads remain. The 12 unused chip
+  pins are no-connects in the schematic again.
+- **C2 pad 2 and U4 pad 1 connect solidly to the GND pour** (no thermal
+  relief), set on those two pads: only one thermal spoke fitted around each,
+  which DRC flags as a starved thermal. Thermal reliefs help hand-soldering
+  with an iron; these boards are reflowed (hot plate or hot air), where a
+  solid connection is fine and gives C2, the chip's 4.7 µF, a better ground.
+- **`pcb_fit.py` skips solid pairs whose bounding boxes don't meet**:
+  OpenCascade reported a 0.0008 mm³ phantom between the slot board and a
+  cartridge board 4.3 mm above it.
+- **Kyle's finishing pass on the routed v2** (same evening): 10 GND stitching
+  vias tying the top and bottom pours together (55 vias in all, 0.6 / 0.3 mm);
+  PAD_TX, PAD_RX and PAD_SWIO rerouted on the bottom with shorter, straighter
+  runs (their two vias moved, to (-3.39, 2.5) and (3.07, -1.99)); a 3V3 run on
+  the bottom straightened; silkscreen labels "5v" and "3.3v" by J5 and
+  "LaserTrack Cartridge v1" on the empty right end. DRC: 0 violations, 0
+  unconnected. Gerbers regenerated into `cartridge_pcb/fab/` from this board.
+- **Open:** the silkscreen says "v1", while the docs call this board v2 (the
+  archived 4-layer board is v1). Left as Kyle set it.
+- **Open:** 29 schematic-parity notes remain until Update PCB from Schematic
+  is run in KiCad (no-connect pin net names, symbol "Note" fields, the solder
+  jumpers' BOM flag). None affect the copper.

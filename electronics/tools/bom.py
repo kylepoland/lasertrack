@@ -26,16 +26,15 @@ CERAMIC = "ceramic, any brand"
 # (value, footprint) -> (what to buy, example part number, notes)
 ORDER = {
     # --- ICs -----------------------------------------------------------------
-    ("CH32V006F8U6", boards.MCU_FP): (
-        "WCH CH32V006F8U6 microcontroller, QFN-20 3 x 3 mm", "CH32V006F8U6 (LCSC C42431288)",
-        "Sold by LCSC; not usually stocked by DigiKey or Mouser. Flashed in the slot after assembly"),
+    ("CH32V006F8U7", boards.MCU_FP): (
+        "WCH CH32V006F8U7 microcontroller, QFN-20 3 x 3 mm (105 C grade)", "CH32V006F8U7 (LCSC)",
+        "The U7, not the U6: LCSC stocks the U7 (2026-11-28). Same chip and pinout, rated to 105 C. "
+        "Not usually stocked by DigiKey or Mouser. Flashed in the slot after assembly"),
     ("SRV05-4", "Package_TO_SOT_SMD:SOT-23-6"): (
         "Semtech SRV05-4 ESD protection array, SOT-23-6", "SRV05-4.TCT", "Marking V05"),
     ("74AHCT1G125GW", "Package_TO_SOT_SMD:SOT-353_SC-70-5"): (
         "74AHCT1G125 single buffer, SC-70-5 (SOT-353)", "Nexperia 74AHCT1G125GW,125",
         "Must be AHCT (5 V supply, 3.3 V-compatible input), not AHC"),
-    ("W25Q32JVSS", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"): (
-        "Winbond W25Q32JV 4 MB SPI flash, SOIC-8 150 mil", "W25Q32JVSSIQ", "Image storage for a screen"),
     ("TPS2553", "Package_TO_SOT_SMD:SOT-23-6"): (
         "TI TPS2553 current-limited power switch, SOT-23-6", "TPS2553DBVR",
         "Not the TPS2552 (enable is active low) and not a -1 (latches off)"),
@@ -45,10 +44,6 @@ ORDER = {
     ("LED A", boards.JST.format(n=3)): (
         "JST SH 3-pin vertical SMD header", "JST BM03B-SRSS-TB", "Mates with SHR-03V-S housings or pre-made SH cables"),
     ("LED B", boards.JST.format(n=3)): None,  # same line as LED A
-    ("Qwiic", boards.JST.format(n=4)): (
-        "JST SH 4-pin vertical SMD header", "JST BM04B-SRSS-TB", "Standard Qwiic / STEMMA QT cables plug in"),
-    ("Display (e-ink)", boards.JST.format(n=8)): (
-        "JST SH 8-pin vertical SMD header", "JST BM08B-SRSS-TB", ""),
     ("Pogo 5V", boards.POGO_FP): (
         "Mill-Max 0906-2 spring pin, solder mount", "Mill-Max 0906-2-15-20-75-14-11-0",
         "Hand-soldered from the bottom with the board seated in the printed slot"),
@@ -137,7 +132,7 @@ def main():
           "plenty of spares; 0402 parts are easy to lose.", ""]
     for title, groups, extra in (
             ("Cartridge PCB", boards.cartridge_groups(),
-             "Contact pads, spare pads (J5) and solder jumpers (JP1–JP3) are copper on the board: nothing to buy."),
+             "Contact pads, spare power pads (J5) and solder jumpers (JP2, JP3) are copper on the board: nothing to buy."),
             ("Slot PCB", boards.slot_groups(),
              "Mounting holes take the M3 low pan heads Kyle already has.")):
         rows = lines(groups)
@@ -147,11 +142,11 @@ def main():
                    *table(rows, True), ""]
     md += ["## Also needed", "",
            "| Item | Notes |", "|---|---|",
-           "| Bare PCBs | Gerbers in `cartridge_pcb/fab/` and `slot_pcb/fab/`. Cartridge: 4 layers, 1.6 mm, ENIG, "
+           "| Bare PCBs | Gerbers in `cartridge_pcb/fab/` and `slot_pcb/fab/`. Cartridge: 2 layers, 1.6 mm, ENIG, "
            "black mask, 0.3 mm via holes (\"0.3mm/(0.4/0.45mm)\"). Slot: 2 layers, 1.6 mm |",
            "| WCH-LinkE programmer | About $8. Programs cartridges through the slot's J2 |",
            "| Dupont jumper wires, female-female | 7 for the Pi header, 2 for the LinkE |",
-           "| JST SH cables | Pre-made SH cables (1 mm) for LED chains and the display; Qwiic cables for J3 |",
+           "| JST SH cables | Pre-made SH cables (1 mm) for the LED chains |",
            "| Assembly supplies, if assembling by hand | A stencil for the cartridge top side (ordered with "
            "the PCBs), solder paste, and a hot plate or hot-air tool: the QFN and 0402 parts can't be done "
            "with an iron alone |",

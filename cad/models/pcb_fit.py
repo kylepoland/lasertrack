@@ -43,11 +43,25 @@ def placed(step, y_bottom, z_centre, dz=0.0):
     return Pos(0, y_bottom, z_centre + dz) * Rot(-90, 0, 0) * shape
 
 
+def _apart(s, t):
+    """True if the bounding boxes don't meet, so the solids can't overlap."""
+    a, b = s.bounding_box(), t.bounding_box()
+    return (a.max.X < b.min.X or b.max.X < a.min.X or a.max.Y < b.min.Y or b.max.Y < a.min.Y
+            or a.max.Z < b.min.Z or b.max.Z < a.min.Z)
+
+
 def overlap(a, b):
+    """Volume shared by two shapes. Pairs of solids whose bounding boxes don't meet
+    are skipped: OpenCascade's boolean sometimes returns a phantom sliver for
+    shapes that are millimetres apart (0.0008 mm^3 on the slot board's face,
+    with the cartridge board 4.3 mm away, 2026-11-28)."""
     total = 0.0
     for s in a.solids():
-        r = s & b
-        total += r.volume if r is not None else 0.0
+        for t in b.solids():
+            if _apart(s, t):
+                continue
+            r = s & t
+            total += r.volume if r is not None else 0.0
     return total
 
 

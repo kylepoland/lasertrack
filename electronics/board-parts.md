@@ -12,29 +12,20 @@ plenty of spares; 0402 parts are easy to lose.
 
 | Qty | Refs | Part | Example part number | Notes |
 |---|---|---|---|---|
-| 1 | U1 | WCH CH32V006F8U6 microcontroller, QFN-20 3 x 3 mm | CH32V006F8U6 (LCSC C42431288) | Sold by LCSC; not usually stocked by DigiKey or Mouser. Flashed in the slot after assembly |
+| 1 | U1 | WCH CH32V006F8U7 microcontroller, QFN-20 3 x 3 mm (105 C grade) | CH32V006F8U7 (LCSC) | The U7, not the U6: LCSC stocks the U7 (2026-11-28). Same chip and pinout, rated to 105 C. Not usually stocked by DigiKey or Mouser. Flashed in the slot after assembly |
 | 1 | U2 | Semtech SRV05-4 ESD protection array, SOT-23-6 | SRV05-4.TCT | Marking V05 |
 | 2 | U3, U4 | 74AHCT1G125 single buffer, SC-70-5 (SOT-353) | Nexperia 74AHCT1G125GW,125 | Must be AHCT (5 V supply, 3.3 V-compatible input), not AHC |
 | 2 | J1, J2 | JST SH 3-pin vertical SMD header | JST BM03B-SRSS-TB | Mates with SHR-03V-S housings or pre-made SH cables |
-| 1 | J3 | JST SH 4-pin vertical SMD header | JST BM04B-SRSS-TB | Standard Qwiic / STEMMA QT cables plug in |
-| 1 | J4 | JST SH 8-pin vertical SMD header | JST BM08B-SRSS-TB |  |
 | 1 | D1 | LED, 0603, any colour (red is brightest at 1 mA) | Any | Cathode mark toward pad 1 |
 | 3 | C1, C4, C5 | 100 nF capacitor, X7R, 16 V or more, 0402 | ceramic, any brand |  |
 | 1 | C2 | 4.7 µF capacitor, X5R or X7R, 10 V or more, 0603 | ceramic, any brand |  |
 | 1 | C3 | 10 µF capacitor, X5R or X7R, 16 V preferred (10 V min), 0603 | ceramic, any brand | On 5 V: a 16 V part keeps more of its capacitance there |
 | 3 | R1, R2, R3 | 100 Ω resistor | 1%, 0402, 1/16 W, any brand |  |
-| 3 | R4, R8, R9 | 4.7 kΩ resistor | 1%, 0402, 1/16 W, any brand |  |
+| 1 | R4 | 4.7 kΩ resistor | 1%, 0402, 1/16 W, any brand |  |
 | 1 | R5 | 1 kΩ resistor | 1%, 0402, 1/16 W, any brand |  |
 | 2 | R6, R7 | 330 Ω resistor | 1%, 0402, 1/16 W, any brand |  |
 
-Contact pads, spare pads (J5) and solder jumpers (JP1–JP3) are copper on the board: nothing to buy.
-
-Not fitted on v1 (footprints are on the board; buy only to add them):
-
-| Qty | Refs | Part | Example part number | Notes |
-|---|---|---|---|---|
-| 1 | U5 | Winbond W25Q32JV 4 MB SPI flash, SOIC-8 150 mil | W25Q32JVSSIQ | Image storage for a screen |
-| 1 | C6 | 100 nF capacitor, X7R, 16 V or more, 0402 | ceramic, any brand |  |
+Contact pads, spare power pads (J5) and solder jumpers (JP2, JP3) are copper on the board: nothing to buy.
 
 ## Slot PCB
 
@@ -59,8 +50,8 @@ Mounting holes take the M3 low pan heads Kyle already has.
 
 | Item | Notes |
 |---|---|
-| Bare PCBs | Gerbers in `cartridge_pcb/fab/` and `slot_pcb/fab/`. Cartridge: 4 layers, 1.6 mm, ENIG, black mask, 0.3 mm via holes ("0.3mm/(0.4/0.45mm)"). Slot: 2 layers, 1.6 mm |
+| Bare PCBs | Gerbers in `cartridge_pcb/fab/` and `slot_pcb/fab/`. Cartridge: 2 layers, 1.6 mm, ENIG, black mask, 0.3 mm via holes ("0.3mm/(0.4/0.45mm)"). Slot: 2 layers, 1.6 mm |
 | WCH-LinkE programmer | About $8. Programs cartridges through the slot's J2 |
 | Dupont jumper wires, female-female | 7 for the Pi header, 2 for the LinkE |
-| JST SH cables | Pre-made SH cables (1 mm) for LED chains and the display; Qwiic cables for J3 |
+| JST SH cables | Pre-made SH cables (1 mm) for the LED chains |
 | Assembly supplies, if assembling by hand | A stencil for the cartridge top side (ordered with the PCBs), solder paste, and a hot plate or hot-air tool: the QFN and 0402 parts can't be done with an iron alone |

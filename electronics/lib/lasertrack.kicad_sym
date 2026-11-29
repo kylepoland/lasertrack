@@ -2,7 +2,7 @@
 	(version 20231120)
 	(generator "lasertrack_gen")
 	(generator_version "1.0")
-	(symbol "CH32V006F8U6"
+	(symbol "CH32V006F8U7"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -16,7 +16,7 @@
 			)
 		)
 		(property "Value"
-			"CH32V006F8U6"
+			"CH32V006F8U7"
 			(at 0 -21.59 0)
 			(effects
 				(font
@@ -45,7 +45,7 @@
 			)
 		)
 		(property "Description"
-			"WCH CH32V006F8U6 RISC-V MCU, 62K flash, 8K RAM, QFN-20 3x3 mm, 0.4 mm pitch. Exposed pad is VSS. PD7 is also the reset pin and is bonded to PA4 inside the chip."
+			"WCH CH32V006F8U7 RISC-V MCU, 62K flash, 8K RAM, QFN-20 3x3 mm, 0.4 mm pitch, -40..105 C. Exposed pad is VSS. PD7 is also the reset pin and is bonded to PA4 inside the chip."
 			(at 0 0 0)
 			(effects
 				(font
@@ -54,7 +54,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "CH32V006F8U6_0_1"
+		(symbol "CH32V006F8U7_0_1"
 			(rectangle
 				(start -25.4 17.78)
 				(end 25.4 -17.78)
@@ -67,7 +67,7 @@
 				)
 			)
 		)
-		(symbol "CH32V006F8U6_1_1"
+		(symbol "CH32V006F8U7_1_1"
 			(pin power_in
 				line
 				(at -27.94 15.24 0)
