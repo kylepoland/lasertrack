@@ -7,7 +7,7 @@ from pathlib import Path
 
 from lasertrack.cartridges import Cartridge, CartridgeStore
 from lasertrack.config import load
-from lasertrack.fs42 import DAYS, channel_conf, setup_channels
+from lasertrack.fs42 import DAYS, channel_conf, remove_stale_channels, setup_channels
 from lasertrack.nfc import PresenceTracker, crc_a, format_uid, uid_from_cascade
 from lasertrack.probe import BAD, OK, RISKY, Probe, classify
 
@@ -87,9 +87,56 @@ def test_setup_channels_links_into_media(tmp_path, monkeypatch):
     assert (media / "Movies" / "film.mkv").read_text() == "x"
 
 
+def test_in_order_channel_with_spots():
+    c = channel_conf("BB", 5, "catalog/lt_bb", ["shows"], "in_order", 30)["station_conf"]
+    assert c["schedule_increment"] == 0
+    assert c["friday"]["13"] == {"tags": "shows", "sequence": "lt_in_order", "end_bump": "bump/lt_ident_30s.mp4"}
+
+
+def _media_cfg(tmp_path, channels: str):
+    media = tmp_path / "media"
+    for f in ("Movies/Keep (2000)", "Movies/Drop Me (1999)", "TV/Show A/Season 01", "TV/Show B/Season 01"):
+        (media / f).mkdir(parents=True)
+        (media / f / "x.mkv").write_text("x")
+    cfg_file = tmp_path / "config.toml"
+    cfg_file.write_text(f'media_root = "{media}"\n[fs42]\ndir = "{tmp_path / "fs42"}"\n' + channels)
+    return media, load(cfg_file)
+
+
+def test_exclude_and_pooled_order(tmp_path, monkeypatch):
+    monkeypatch.setattr("lasertrack.fs42.make_bumps", lambda *a: None)
+    media, cfg = _media_cfg(
+        tmp_path,
+        '[[channels]]\nname = "LT Movies"\nnumber = 3\nfolders = ["Movies"]\nexclude = ["Drop Me"]\n'
+        '[[channels]]\nname = "Saga"\nnumber = 5\nfolders = ["TV/Show B", "Movies/Keep (2000)", "TV/Show A"]\n'
+        'play = "in_order"\nspot_s = 30\n',
+    )
+    for _ in range(2):  # re-running rebuilds the same links
+        setup_channels(cfg)
+    movies = tmp_path / "fs42" / "catalog" / "lt_movies" / "movies"
+    assert not movies.is_symlink() and sorted(p.name for p in movies.iterdir()) == ["Keep (2000)"]
+    shows = tmp_path / "fs42" / "catalog" / "lt_saga" / "shows"
+    assert sorted(p.name for p in shows.iterdir()) == ["01 Show B", "02 Keep (2000)", "03 Show A"]
+    assert (shows / "02 Keep (2000)" / "x.mkv").exists()
+    # Dropping a channel removes its links and conf, never the media.
+    cfg.channels = cfg.channels[:1]
+    [gone] = remove_stale_channels(cfg)
+    assert gone.name == "lt_saga.json" and not shows.exists()
+    assert (media / "TV" / "Show A" / "Season 01" / "x.mkv").read_text() == "x"
+
+
+def test_exclude_must_match(tmp_path, monkeypatch):
+    monkeypatch.setattr("lasertrack.fs42.make_bumps", lambda *a: None)
+    _, cfg = _media_cfg(tmp_path, '[[channels]]\nname = "M"\nnumber = 3\nfolders = ["Movies"]\nexclude = ["Typo"]\n')
+    import pytest
+
+    with pytest.raises(ValueError, match="Typo"):
+        setup_channels(cfg)
+
+
 def test_example_config_loads():
     cfg = load(Path(__file__).parent.parent / "config" / "config.example.toml")
-    assert cfg.output == "composite" and [c.number for c in cfg.channels] == [3, 4]
+    assert cfg.output == "composite" and [c.number for c in cfg.channels] == list(range(3, 10))
 
 
 def test_store_roundtrip(tmp_path):

@@ -77,9 +77,21 @@ class ChannelConfig:
 
     name: str
     number: int
-    # Folders under media_root, each becomes one tag (a subfolder of the
-    # channel's catalog folder, symlinked to the share).
+    # Folders under media_root (a show's folder, Movies, or one movie's folder).
     folders: list[str]
+    # How the folders play:
+    #   "rotate"   each folder is its own tag; tags take turns hour by hour.
+    #   "shuffle"  all folders pooled; random episodes, least-played first.
+    #   "in_order" all folders pooled in the order listed, every file in
+    #              path order (S01E01, S01E02, ...), looping at the end.
+    play: str = "rotate"
+    # Entries inside a folder to leave out, by the start of their name
+    # ("A Christmas Story" matches "A Christmas Story (1983) {tmdb-850}").
+    exclude: list[str] = field(default_factory=list)
+    # 0: FS42's usual half-hour slots, the gap after each item filled with
+    # idents. 10, 30 or 60: no slots; exactly one ident of that length after
+    # each item, then the next one starts.
+    spot_s: int = 0
 
 
 @dataclass
@@ -119,4 +131,12 @@ def load(path: Path = CONFIG_FILE) -> Config:
         raise ValueError(f"output must be 'composite' or 'hdmi', not {cfg.output!r}")
     if cfg.nfc.reader not in ("rc522", "sim"):
         raise ValueError(f"nfc.reader must be 'rc522' or 'sim', not {cfg.nfc.reader!r}")
+    for ch in cfg.channels:
+        if ch.play not in ("rotate", "shuffle", "in_order"):
+            raise ValueError(f"channel {ch.name!r}: play must be rotate, shuffle or in_order")
+        if ch.spot_s not in (0, 10, 30, 60):
+            raise ValueError(f"channel {ch.name!r}: spot_s must be 0, 10, 30 or 60")
+    numbers = [ch.number for ch in cfg.channels]
+    if len(numbers) != len(set(numbers)):
+        raise ValueError(f"two channels share a number: {numbers}")
     return cfg

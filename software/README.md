@@ -158,9 +158,11 @@ Ethernet. The results decide what happens to the files that fail (see
 ssh lasertrack '~/lasertrack/.venv/bin/lasertrack fs42-setup'
 ```
 
-This symlinks `Movies` and `TV` from the read-only share into FS42's catalog as
-channels 3 and 4, measures every file's duration (the first time takes a
-while), and builds a week of schedules. Then reboot, or
+This symlinks the folders named under `[[channels]]` in `config.toml` (from
+the read-only share) into FS42's catalog, removes `lt_*` channels no longer
+listed, measures every file's duration (the first time takes a while), and
+builds a fresh week of schedules. The lineup (channels 3–9) and the options
+(`play`, `spot_s`, `exclude`) are explained in `config/config.example.toml`. Then reboot, or
 `systemctl --user restart lasertrack`; channels start on their own.
 
 **C. Cartridges through Plex**

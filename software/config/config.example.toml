@@ -29,14 +29,63 @@ port = 8080
 dir = "~/FieldStation42"
 service = "fs42.service"
 
-# Test channels for FieldStation42. Each folder (relative to media_root) is
-# symlinked into FS42's catalog as one tag; tags rotate hour by hour.
+# FieldStation42 channels, built by `lasertrack fs42-setup`. Folders are
+# relative to media_root. play: "rotate" (each folder a tag, hour by hour),
+# "shuffle" (pooled, random episodes) or "in_order" (pooled in the order
+# listed, every episode in order, looping). spot_s = 30: no half-hour slots,
+# one 30 s ident after each item. exclude: names (or their start) to leave out.
 [[channels]]
 name = "LT Movies"
 number = 3
 folders = ["Movies"]
+exclude = [
+  "El Camino - A Breaking Bad Movie",
+  "A Christmas Story",
+  "National Lampoon's Christmas Vacation",
+]
 
 [[channels]]
-name = "LT TV"
+name = "Sitcoms"
 number = 4
-folders = ["TV"]
+folders = ["TV/Parks and Recreation", "TV/The Office (US)", "TV/Seinfeld"]
+play = "shuffle"
+spot_s = 30
+
+[[channels]]
+name = "Breaking Bad"
+number = 5
+folders = [
+  "TV/Breaking Bad",
+  "Movies/El Camino - A Breaking Bad Movie (2019) {tmdb-559969}",
+  "TV/Better Call Saul",
+]
+play = "in_order"
+spot_s = 30
+
+[[channels]]
+name = "The Office"
+number = 6
+folders = ["TV/The Office (US)"]
+play = "in_order"
+spot_s = 30
+
+[[channels]]
+name = "Parks and Rec"
+number = 7
+folders = ["TV/Parks and Recreation"]
+play = "in_order"
+spot_s = 30
+
+[[channels]]
+name = "Seinfeld"
+number = 8
+folders = ["TV/Seinfeld"]
+play = "in_order"
+spot_s = 30
+
+[[channels]]
+name = "Downton Abbey"
+number = 9
+folders = ["TV/Downton Abbey"]
+play = "in_order"
+spot_s = 30

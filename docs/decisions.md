@@ -1149,3 +1149,38 @@ Gerbers matched the boards, and every IC's pinout checked out).
   one 0603, one 1206, two SOT-23s) on 2 boards. Paste from a syringe, then
   the hot plate, or an iron. The cartridge stencil is 150 × 100 mm so it
   rests on the jig plate with room for a tape hinge.
+
+## 2026-11-30 — Channel lineup: movies, sitcoms, one-show marathons
+
+Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
+
+| Ch | Name | Plays |
+|---|---|---|
+| 3 | LT Movies | Movies folder, minus El Camino, A Christmas Story, Christmas Vacation; FS42's usual slots |
+| 4 | Sitcoms | Parks and Rec, The Office, Seinfeld pooled; random episodes |
+| 5 | Breaking Bad | Breaking Bad, then El Camino, then Better Call Saul, in order, looping |
+| 6–9 | The Office, Parks and Rec, Seinfeld, Downton Abbey | One show each, every episode in order, looping |
+
+- **Channels 4–9: one 30 s spot after every item, no slots.** FS42's
+  `schedule_increment: 0` schedules items back to back, and each hour's
+  slot names the 30 s ident as its `end_bump`, so it plays once after
+  every episode. With the default 30-minute slots a 22-minute episode
+  would be followed by ~8 minutes of filler.
+- **"In order" is an FS42 sequence.** It plays files sorted by path and
+  wraps to the start. The share's names sort correctly (zero-padded
+  `Season 01`, `S01E01`). The Breaking Bad channel's folders are linked as
+  `01 Breaking Bad`, `02 El Camino…`, `03 Better Call Saul`, so path order
+  is the order wanted.
+- **Sitcoms pool every episode into one tag** rather than rotating shows
+  by hour, so the order is random across shows. FS42 picks the
+  least-played episode first, so all ~480 play before any repeats. Shows
+  come up in proportion to their episode counts.
+- **Exclusions make the tag a folder of per-movie links** instead of one
+  link to `Movies`. A film added to the NAS later appears on channel 3
+  only after `lasertrack fs42-setup` is rerun.
+- **The 30 s spot is the placeholder ident** (colour bars and the channel
+  name). Real spots can replace `catalog/<channel>/bump/lt_ident_30s.mp4`.
+- **`fs42-setup` now starts the schedules over**: it removes `lt_*`
+  channels no longer in the config, deletes all schedules and restarts
+  sequences, so in-order channels begin again at episode 1 each time it
+  runs.

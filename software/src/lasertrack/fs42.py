@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -112,16 +113,32 @@ def make_bumps(folder: Path, name: str, number: int) -> None:
         )
 
 
-def channel_conf(name: str, number: int, content_dir: str, tags: list[str]) -> dict:
+POOL_TAG = "shows"  # the one tag of a "shuffle" or "in_order" channel
+
+
+def channel_conf(
+    name: str, number: int, content_dir: str, tags: list[str], play: str = "rotate", spot_s: int = 0
+) -> dict:
     """A 'standard' FS42 channel that plays its tags round the clock.
 
-    Tags rotate hour by hour. Commercial-free: FS42 fills the gap between a
-    show's end and the next slot with clips from the `bump` folder (it
-    requires one even for commercial-free channels), and with
-    break_strategy "end" all of that filler comes after the show, never in
-    the middle of it.
+    Commercial-free: FS42 fills the gap between a show's end and the next
+    slot with clips from the `bump` folder (it requires one even for
+    commercial-free channels), and with break_strategy "end" all of that
+    filler comes after the show, never in the middle of it.
+
+    play "rotate": tags take turns hour by hour. "shuffle": one pooled tag,
+    random picks (FS42 favours the least-played). "in_order": one pooled tag
+    played as an FS42 sequence: files in path order, looping at the end.
+
+    spot_s > 0: schedule_increment 0 (no half-hour slots) and that ident as
+    every slot's end_bump, so each item is followed by exactly one spot.
     """
-    hours = {str(h): {"tags": tags[h % len(tags)]} for h in range(24)}
+    slot: dict = {}
+    if play == "in_order":
+        slot["sequence"] = "lt_in_order"
+    if spot_s:
+        slot["end_bump"] = f"{BUMP_TAG}/lt_ident_{spot_s:02d}s.mp4"
+    hours = {str(h): {"tags": tags[h % len(tags)], **slot} for h in range(24)}
     conf = {
         "network_name": name,
         "channel_number": number,
@@ -131,6 +148,8 @@ def channel_conf(name: str, number: int, content_dir: str, tags: list[str]) -> d
         "bump_dir": BUMP_TAG,
         "commercial_dir": "commercial",
     }
+    if spot_s:
+        conf["schedule_increment"] = 0
     for day in DAYS:
         conf[day] = dict(hours)
     return {"station_conf": conf}
@@ -162,40 +181,114 @@ def configure_main(fs42_dir: Path) -> Path:
     return path
 
 
+def _slug(name: str) -> str:
+    # lt_ prefix marks folders/confs LaserTrack made, so they're easy to find.
+    slug = "".join(c if c.isalnum() else "_" for c in name.lower())
+    return slug if slug.startswith("lt_") else "lt_" + slug
+
+
+def _clear_links(path: Path) -> None:
+    """Remove a symlink, or a folder holding only symlinks and folders.
+
+    Only links are unlinked (never what they point to); a real file inside
+    makes rmdir fail loudly rather than be deleted.
+    """
+    if path.is_symlink():
+        path.unlink()
+        return
+    if not path.exists():
+        return
+    for root, dirs, files in os.walk(path, topdown=False):
+        for n in files + dirs:
+            p = Path(root) / n
+            if p.is_symlink():
+                p.unlink()
+            elif p.is_dir():
+                p.rmdir()
+            else:
+                raise RuntimeError(f"{p} is a real file; not removing it")
+    path.rmdir()
+
+
+def _link_folder(dst: Path, src: Path, exclude: list[str]) -> list[str]:
+    """dst -> src, or, if any of src's entries are excluded, a folder of links
+    to the rest. Returns the exclude prefixes that matched here."""
+    if not src.is_dir():
+        raise FileNotFoundError(f"{src} not found (is the share mounted?)")
+    children = sorted(c for c in src.iterdir() if not c.name.startswith("."))
+    used = [e for e in exclude if any(c.name.startswith(e) for c in children)]
+    if not used:
+        dst.symlink_to(src, target_is_directory=True)
+        return []
+    dst.mkdir()
+    for c in children:
+        if not any(c.name.startswith(e) for e in exclude):
+            (dst / c.name).symlink_to(c, target_is_directory=c.is_dir())
+    return used
+
+
 def setup_channels(cfg: Config, dry_run: bool = False) -> list[Path]:
     """Make catalog folders of symlinks into the read-only share, and confs.
 
-    catalog/<slug>/<tag> -> /mnt/media/<folder>. FS42 reads through the link;
+    rotate: catalog/<slug>/<tag> -> /mnt/media/<folder>, one tag per folder.
+    shuffle / in_order: catalog/<slug>/shows/NN <folder> -> /mnt/media/<folder>,
+    numbered so path order is the order listed. FS42 reads through the links;
     the mount is read-only, so nothing FS42 does can change the media.
     """
     fs42_dir = cfg.fs42.path
     media = Path(cfg.media_root)
     written = []
     for ch in cfg.channels:
-        # lt_ prefix marks folders/confs LaserTrack made, so they're easy to find.
-        slug = "".join(c if c.isalnum() else "_" for c in ch.name.lower())
-        slug = slug if slug.startswith("lt_") else "lt_" + slug
+        slug = _slug(ch.name)
         chan_dir = fs42_dir / "catalog" / slug
-        tags = []
-        for folder in ch.folders:
-            target = media / folder
-            tag = "".join(c if c.isalnum() else "_" for c in Path(folder).name.lower())
-            link = chan_dir / tag
-            tags.append(tag)
-            if dry_run:
-                continue
-            if not target.is_dir():
-                raise FileNotFoundError(f"{target} not found (is the share mounted?)")
-            chan_dir.mkdir(parents=True, exist_ok=True)
-            if link.is_symlink():
-                link.unlink()  # unlink removes the link only, never the target
-            link.symlink_to(target, target_is_directory=True)
+        pooled = ch.play != "rotate"
+        tags = [POOL_TAG] if pooled else []
+        links = []
+        for i, folder in enumerate(ch.folders):
+            if pooled:
+                links.append((Path(POOL_TAG) / f"{i + 1:02d} {Path(folder).name}", media / folder))
+            else:
+                tag = "".join(c if c.isalnum() else "_" for c in Path(folder).name.lower())
+                tags.append(tag)
+                links.append((Path(tag), media / folder))
         if not dry_run:
+            chan_dir.mkdir(parents=True, exist_ok=True)
+            for old in chan_dir.iterdir():
+                if old.name != BUMP_TAG:
+                    _clear_links(old)
+            if pooled:
+                (chan_dir / POOL_TAG).mkdir()
+            used = []
+            for rel, target in links:
+                used += _link_folder(chan_dir / rel, target, ch.exclude)
+            for e in ch.exclude:
+                if used.count(e) != 1:
+                    raise ValueError(f"{ch.name}: exclude {e!r} matched {used.count(e)} folders, not 1")
             make_bumps(chan_dir / BUMP_TAG, ch.name, ch.number)
         conf_path = fs42_dir / "confs" / f"{slug}.json"
-        conf = channel_conf(ch.name, ch.number, f"catalog/{slug}", tags)
+        conf = channel_conf(ch.name, ch.number, f"catalog/{slug}", tags, ch.play, ch.spot_s)
         if not dry_run:
             conf_path.parent.mkdir(parents=True, exist_ok=True)
             conf_path.write_text(json.dumps(conf, indent=2))
         written.append(conf_path)
     return written
+
+
+def remove_stale_channels(cfg: Config) -> list[Path]:
+    """Delete lt_* channels no longer in config.toml: the conf, the catalog
+    links and the generated idents. Nothing on the share is touched."""
+    fs42_dir = cfg.fs42.path
+    keep = {_slug(ch.name) for ch in cfg.channels}
+    removed = []
+    for conf in sorted((fs42_dir / "confs").glob("lt_*.json")):
+        slug = conf.stem
+        if slug in keep:
+            continue
+        chan_dir = fs42_dir / "catalog" / slug
+        if chan_dir.is_dir():
+            for ident in (chan_dir / BUMP_TAG).glob("lt_ident_*.mp4"):
+                ident.unlink()
+            _clear_links(chan_dir)
+        conf.unlink()
+        removed.append(conf)
+    return removed

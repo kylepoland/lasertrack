@@ -93,15 +93,25 @@ def main(argv: list[str] | None = None) -> None:
 
         if not cfg.channels:
             sys.exit("No [[channels]] in config.toml.")
-        from .fs42 import configure_main
+        from .fs42 import configure_main, remove_stale_channels
 
+        for p in remove_stale_channels(cfg):
+            print(f"removed {p}")
         for p in setup_channels(cfg) + [configure_main(cfg.fs42.path)]:
             print(f"wrote {p}")
         if not args.no_build:
             py = str(cfg.fs42.path / "env" / "bin" / "python3")
+
+            def fs42(*a: str) -> None:
+                subprocess.run([py, "station_42.py", *a], cwd=cfg.fs42.path, check=True)
+
             # Catalog: measures each file's duration (headers only, read-only).
-            subprocess.run([py, "station_42.py", "--rebuild_catalog"], cwd=cfg.fs42.path, check=True)
-            subprocess.run([py, "station_42.py", "--add_week"], cwd=cfg.fs42.path, check=True)
+            fs42("--rebuild_catalog")
+            # Start over: schedules built from the old channel list are
+            # dropped, and in-order channels begin again at their first file.
+            fs42("--delete_schedules")
+            fs42("--rebuild_sequences")
+            fs42("--add_week")
 
     elif args.cmd == "nfc-test":
         import time
