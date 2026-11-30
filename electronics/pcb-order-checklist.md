@@ -58,7 +58,7 @@ doesn't yet (Kyle routes; `layout.py` never touches a routed board).
 | Thickness | 1.6 mm | 1.6 mm |
 | Solder mask | Black (matte if offered) | Any: it's hidden |
 | Silkscreen | White | White |
-| Surface finish | **ENIG** (gold contact pads) | HASL lead-free is fine (ENIG if cheap) |
+| Surface finish | **ENIG** (gold contact pads) | HASL, leaded or lead-free (2026-11-29 order: leaded, the only HASL offered with a coloured mask; it matches the Sn63/Pb37 paste). Not OSP: two heat cycles |
 | Outer copper | 1 oz | 1 oz |
 | Via covering | **Tented** | Tented |
 | Min via hole / diameter | 0.3 mm / (0.4/0.45 mm) | 0.3 mm / (0.4/0.45 mm) |
