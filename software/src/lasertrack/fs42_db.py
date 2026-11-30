@@ -43,6 +43,7 @@ class Snapshot:
     counts: dict[str, int] = field(default_factory=dict)  # realpath -> plays
     now_realpath: str | None = None  # the item on air at snapshot time
     now_offset_s: float = 0.0  # how far into that block (item + spot) it was
+    next_realpath: str | None = None  # if nothing was on (blackout): the next item due
 
 
 def snapshot(db: Path, station: str, now: dt.datetime) -> Snapshot:
@@ -57,18 +58,27 @@ def snapshot(db: Path, station: str, now: dt.datetime) -> Snapshot:
         ):
             if realpath:
                 snap.counts[realpath] = max(count, snap.counts.get(realpath, 0))
-        # content_json holds the catalog entry id of the block's main item.
-        for start, end, content in con.execute(
-            "SELECT start_time, end_time, content_json FROM liquid_blocks WHERE station = ?", (station,)
-        ):
-            if _ts(start) <= now < _ts(end):
-                row = con.execute(
-                    "SELECT realpath FROM catalog_entries WHERE id = ?", (int(content),)
-                ).fetchone()
-                if row:
-                    snap.now_realpath = row[0]
-                    snap.now_offset_s = (now - _ts(start)).total_seconds()
-                break
+        # content_json holds the catalog entry id of the block's main item
+        # (off-air blocks hold something else and are skipped).
+        blocks = sorted(
+            con.execute("SELECT start_time, end_time, content_json FROM liquid_blocks WHERE station = ?", (station,)),
+            key=lambda b: _ts(b[0]),
+        )
+        for start, end, content in blocks:
+            if _ts(end) <= now:
+                continue
+            try:
+                row = con.execute("SELECT realpath FROM catalog_entries WHERE id = ?", (int(content),)).fetchone()
+            except (TypeError, ValueError):
+                row = None
+            if not row:
+                continue  # off air
+            if _ts(start) <= now:
+                snap.now_realpath = row[0]
+                snap.now_offset_s = (now - _ts(start)).total_seconds()
+            else:
+                snap.next_realpath = row[0]
+            break
     con.close()
     return snap
 
@@ -102,40 +112,90 @@ def restore_counts(db: Path, snap: Snapshot) -> int:
     return n
 
 
-def back_calc(durations: list[float], spot_s: float, e: int, elapsed_s: float, offset_s: float) -> int:
-    """Index to start a midnight schedule at, so item `e` is on air now.
+def simulate(
+    durations: list[float], spot_s: float, start: int, until_s: float, on_hours: set[int] | None = None
+) -> tuple[str, int, float]:
+    """FS42's schedule from midnight with schedule_increment 0, starting at
+    item `start`: during on-air hours items play back to back, each with a
+    spot, an item started in an on-air hour runs to its end; in an off-air
+    hour nothing plays until the next hour. Returns ("on", i, offset) for the
+    item on air `until_s` after midnight, or ("next", i, 0) if nothing is on
+    and i plays next."""
+    on_hours = set(range(24)) if on_hours is None else on_hours
+    n = len(durations)
+    t, i = 0.0, start
+    while True:
+        if t > until_s:
+            return ("next", i, 0.0)  # jumped past `until` through off-air time
+        if int(t // 3600) % 24 in on_hours:
+            length = durations[i] + spot_s
+            if t + length > until_s:
+                return ("on", i, until_s - t)
+            t += length
+            i = (i + 1) % n
+        else:
+            t = (t // 3600 + 1) * 3600
 
-    Items play back to back, each followed by a spot. Walking back from `e`
-    (wrapping, like the loop), S is how long after midnight `e` would start.
-    Prefer the S that puts `e` on air now (S <= elapsed < S + e's length)
-    closest to where it was (elapsed - offset). If none does (the items
-    before `e` are much longer than `e`), take the first S past elapsed:
-    `e` then comes on a little later and nothing is skipped.
+
+def choose_start(
+    durations: list[float],
+    spot_s: float,
+    e: int,
+    elapsed_s: float,
+    offset_s: float | None,
+    on_hours: set[int] | None = None,
+) -> int:
+    """Index to start a midnight schedule at, so that `elapsed_s` after
+    midnight item `e` is on air (offset_s into it), or, with offset_s None
+    (nothing was on, e.g. during a blackout), `e` is the next to play.
+
+    Tries starting at e, then 1, 2, ... items before it (wrapping like the
+    loop), simulating FS42 each time. Best: e where it was. Otherwise the
+    nearest start from which e comes next (the one before is on, or nothing
+    is), so nothing is skipped. Last resort: start at e.
     """
     n = len(durations)
     if n == 0 or sum(durations) <= 0:
         return e
-    length_e = durations[e] + spot_s
-    target = elapsed_s - offset_s
-    best = None  # (distance, index)
-    s, i = 0.0, e
-    while True:
-        if s > elapsed_s:
-            return best[1] if best else i
-        if elapsed_s - length_e < s:  # e is on air now if we start at i
-            d = abs(s - target)
-            if best is None or d < best[0]:
-                best = (d, i)
-        i = (i - 1) % n
-        s += durations[i] + spot_s
+    best, fallback = None, None  # (score, index)
+    before = 0.0
+    for k in range(n):
+        start = (e - k) % n  # e starts `before` (or later, past a blackout) after midnight
+        state, i, at = simulate(durations, spot_s, start, elapsed_s, on_hours)
+        if offset_s is not None and state == "on" and i == e:
+            score = abs(at - offset_s)
+            if best is None or score < best[0]:
+                best = (score, start)
+        elif offset_s is None and state == "next" and i == e:
+            if best is None:
+                best = (k, start)
+        elif (state == "next" and i == e) or (state == "on" and (i + 1) % n == e):
+            if fallback is None:
+                fallback = (k, start)
+        if before > elapsed_s:
+            break  # e already starts after now; further back only gets later
+        before += durations[(e - k - 1) % n] + spot_s
+    if best:
+        return best[1]
+    if fallback:
+        return fallback[1]
+    return e
 
 
 def set_sequence_start(
-    db: Path, snap: Snapshot, now: dt.datetime, midnight: dt.datetime, spot_s: float
+    db: Path,
+    snap: Snapshot,
+    now: dt.datetime,
+    midnight: dt.datetime,
+    spot_s: float,
+    on_hours: set[int] | None = None,
+    rng=None,
 ) -> str | None:
     """Point the channel's in-order sequence so the new schedule (built from
-    `midnight`) has the snapshot's item on air at `now`. Returns the file it
-    will start at midnight, or None if nothing was changed."""
+    `midnight`) has the snapshot's item on air at `now`, or due next if
+    nothing was on. With `rng` (a random.Random), start at a random item
+    instead. Returns the file it will start at midnight, or None if nothing
+    was changed."""
     con = _connect(db)
     if con is None:
         return None
@@ -156,13 +216,20 @@ def set_sequence_start(
         if not entries:
             return None
         realpaths = [r[2] for r in entries]
-        if snap.now_realpath in realpaths:
+        durations = [r[3] or 0.0 for r in entries]
+        elapsed = (now - midnight).total_seconds()
+        if rng is not None:
+            start = rng.randrange(len(entries))
+        elif snap.now_realpath in realpaths:
             e = realpaths.index(snap.now_realpath)
-            durations = [r[3] or 0.0 for r in entries]
-            elapsed = (now - midnight).total_seconds()
-            start = back_calc(durations, spot_s, e, elapsed, snap.now_offset_s)
-        else:
+            start = choose_start(durations, spot_s, e, elapsed, snap.now_offset_s, on_hours)
+        elif snap.next_realpath in realpaths:
+            e = realpaths.index(snap.next_realpath)
+            start = choose_start(durations, spot_s, e, elapsed, None, on_hours)
+        elif snap.now_realpath or snap.next_realpath:
             start = 0  # what was on is no longer in the channel: from the top
+        else:
+            return None
         con.execute("UPDATE named_sequence SET current_index = ? WHERE id = ?", (entries[start][0], seq_id))
     con.close()
     return entries[start][1]

@@ -171,7 +171,8 @@ from the episode that was on. Unchanged channels are left alone. The lineup
 ssh lasertrack '~/lasertrack/.venv/bin/lasertrack fs42-setup --dry-run'   # what would rebuild, and why
 ```
 
-`--all` rebuilds every channel anyway. If FS42 is playing, it is restarted
+`--all` rebuilds every channel anyway; `--randomize` rebuilds the in-order
+channels and starts each at a random episode. If FS42 is playing, it is restarted
 afterwards so it reads the new schedules.
 Then reboot, or
 `systemctl --user restart lasertrack`; channels start on their own.

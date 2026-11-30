@@ -5,8 +5,8 @@ import sqlite3
 
 from lasertrack import fs42_db
 from lasertrack.config import load
-from lasertrack.fs42 import PENDING, channel_media, setup_channels
-from lasertrack.fs42_db import Snapshot, back_calc
+from lasertrack.fs42 import PENDING, channel_media, on_air_hours, setup_channels
+from lasertrack.fs42_db import Snapshot, choose_start, simulate
 
 SPOT = 30.0
 
@@ -69,43 +69,61 @@ def test_channel_media_follows_links_and_skips_idents(tmp_path, monkeypatch):
     assert len(found) == 3 and all(p.startswith(str(media.resolve())) for p in found)
 
 
-def _midnight_schedule(durations, start, spot, until_s):
-    """What FS42 builds with schedule_increment 0: from midnight, item then
-    spot, back to back, from index `start`. Returns (index, offset) at until_s."""
-    t, i = 0.0, start
-    while True:
-        length = durations[i] + spot
-        if t + length > until_s:
-            return i, until_s - t
-        t += length
-        i = (i + 1) % len(durations)
+def _midnight_schedule(durations, start, spot, until_s, on_hours=None):
+    """(index, offset) of the item on air until_s after midnight."""
+    _, i, at = simulate(durations, spot, start, until_s, on_hours)
+    return i, at
 
 
-def test_back_calc_puts_the_same_episode_on_now():
+def test_on_air_hours():
+    assert on_air_hours([]) == list(range(24))
+    assert on_air_hours([22, 7]) == list(range(7, 22))
+    assert on_air_hours([1, 5]) == [0] + list(range(5, 24))
+
+
+def test_simulate_matches_fs42_blackout_rule():
+    # 48-minute items (incl. spot) from 7:00: #18 starts 21:24 and runs to
+    # 22:12, then black until 7:00 next day, when #19 starts.
+    d = [2850.0] * 100
+    hours = set(on_air_hours([22, 7]))
+    assert simulate(d, 30, 0, 6.5 * 3600, hours) == ("next", 0, 0.0)
+    assert simulate(d, 30, 0, 7 * 3600, hours) == ("on", 0, 0.0)
+    assert simulate(d, 30, 0, 7 * 3600 + 60, hours) == ("on", 0, 60.0)
+    assert simulate(d, 30, 0, 22 * 3600 + 300, hours)[:2] == ("on", 18)
+    assert simulate(d, 30, 0, 23 * 3600, hours) == ("next", 19, 0.0)
+    assert simulate(d, 30, 0, 31 * 3600 + 1, hours)[:2] == ("on", 19)
+
+
+def test_choose_start_puts_the_same_episode_on_now():
     durations = [1380.0, 1400.0, 1290.0, 2700.0, 1350.0] * 20  # sitcom lengths, one double
-    hits = 0
-    for e in (0, 3, 7, 50, 99):
-        for elapsed_h in (0.1, 6, 13.5, 23.9):
-            elapsed = elapsed_h * 3600
-            offset = 400.0
-            start = back_calc(durations, SPOT, e, elapsed, offset)
-            on, at = _midnight_schedule(durations, start, SPOT, elapsed)
-            if on == e:
-                hits += 1
-                assert abs(at - offset) <= durations[e] + SPOT
-            else:  # the one before is on now, and e comes on next: nothing skipped
-                assert (on + 1) % len(durations) == e, (e, elapsed_h)
-    assert hits >= 18  # of 20
+    for hours in (None, set(on_air_hours([22, 7]))):
+        hits = total = 0
+        for e in (0, 3, 7, 50, 99):
+            for elapsed_h in (0.1, 6, 7.2, 13.5, 21.9, 23.9):
+                if hours and int(elapsed_h) not in hours:
+                    continue
+                elapsed = elapsed_h * 3600
+                total += 1
+                start = choose_start(durations, SPOT, e, elapsed, 400.0, hours)
+                st, on, at = simulate(durations, SPOT, start, elapsed, hours)
+                if st == "on" and on == e:
+                    hits += 1
+                    assert abs(at - 400.0) <= durations[e] + SPOT
+                else:  # e comes on next: nothing skipped
+                    assert (st == "next" and on == e) or (on + 1) % len(durations) == e, (e, elapsed_h)
+        # Misses happen when a double episode sits just before e (no start
+        # lands on it); e then comes next, checked above.
+        assert hits >= total * 2 // 3
 
 
-def test_back_calc_wraps_and_handles_a_short_item_after_long_ones():
-    # Item 1 is short, item 0 very long: there may be no start that has 1 on
-    # air now; then it comes on a little later, nothing skipped.
-    durations = [7000.0, 600.0, 7000.0]
-    start = back_calc(durations, SPOT, 1, 5000.0, 100.0)
-    on, _ = _midnight_schedule(durations, start, SPOT, 5000.0)
-    assert on in (1, 0)  # 1 now, or 0 with 1 next
-    assert _midnight_schedule(durations, start, SPOT, 5000.0 + 7100)[0] in (1, 2)
+def test_choose_start_during_the_blackout_makes_e_next():
+    durations = [1300.0 + 50 * (i % 4) for i in range(60)]
+    hours = set(on_air_hours([22, 7]))
+    for e in (0, 10, 59):
+        for elapsed_h in (3, 23.5):
+            start = choose_start(durations, SPOT, e, elapsed_h * 3600, None, hours)
+            st, i, _ = simulate(durations, SPOT, start, elapsed_h * 3600, hours)
+            assert (st, i) == ("next", e), (e, elapsed_h)
 
 
 def _fake_fs42_db(path, station, files, durations, now, on_index, offset_s):
@@ -251,3 +269,41 @@ def test_rebuild_changed_end_to_end_with_a_stand_in_fs42(tmp_path, monkeypatch):
     assert on in (1, 0)  # on now, or next if the 3-episode loop can't land it
     assert con.execute("SELECT sum(count) FROM catalog_entries WHERE station = 'A'").fetchone()[0] == 0 + 1 + 2
     assert not (results[0].chan_dir / PENDING).exists()
+
+
+def test_blackout_conf_has_no_slots_at_night():
+    from lasertrack.fs42 import channel_conf
+
+    c = channel_conf("S", 8, "catalog/lt_s", ["shows"], "in_order", 30, [22, 7])["station_conf"]
+    assert sorted(c["monday"], key=int) == [str(h) for h in range(7, 22)]
+    assert c["off_air_video"] == "runtime/lt_black_300s.mp4" and "off_air_image" not in c
+    assert "off_air_video" not in channel_conf("S", 8, "x", ["shows"], "in_order", 30)["station_conf"]
+
+
+def test_randomize_rebuilds_in_order_channels_only(tmp_path, monkeypatch):
+    monkeypatch.setattr("lasertrack.fs42.make_bumps", lambda *a: None)
+    from lasertrack.fs42 import rebuild_changed
+
+    shuffle = '[[channels]]\nname = "Mix"\nnumber = 4\nfolders = ["TV/Show B"]\nplay = "shuffle"\nspot_s = 30\n'
+    _, f = _cfg(tmp_path, CH + shuffle)
+    cfg = load(f)
+    results = setup_channels(cfg)
+    for r in results:
+        (r.chan_dir / PENDING).unlink()
+        r.reasons.clear()
+    monkeypatch.setattr("lasertrack.fs42.channel_media", lambda d: set())
+    assert rebuild_changed(cfg, results, None, dry=True, randomize=True, log=lambda *_: None) == ["A"]
+
+
+def test_random_start_sets_some_index(tmp_path):
+    import random
+
+    db = tmp_path / "fs42_fluid.db"
+    now = dt.datetime(2026, 11, 30, 12)
+    con = _fake_fs42_db(db, "A", [f"{i}.mkv" for i in range(50)], [1300.0] * 50, now, 3, 10)
+    snap = fs42_db.snapshot(db, "A", now)
+    picks = set()
+    for seed in range(5):
+        fs42_db.set_sequence_start(db, snap, now, now.replace(hour=0), SPOT, rng=random.Random(seed))
+        picks.add(con.execute("SELECT current_index FROM named_sequence").fetchone()[0])
+    assert len(picks) > 1

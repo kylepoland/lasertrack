@@ -34,6 +34,8 @@ service = "fs42.service"
 # "shuffle" (pooled, random episodes) or "in_order" (pooled in the order
 # listed, every episode in order, looping). spot_s = 30: no half-hour slots,
 # one 30 s ident after each item. exclude: names (or their start) to leave out.
+# blackout = [22, 7]: black screen 22:00-07:00; an item started before 22:00
+# plays to its end, and the next one starts at 07:00.
 [[channels]]
 name = "LT Movies"
 number = 3
@@ -61,6 +63,7 @@ folders = [
 ]
 play = "in_order"
 spot_s = 30
+blackout = [22, 7]
 
 [[channels]]
 name = "The Office"
@@ -68,6 +71,7 @@ number = 6
 folders = ["TV/The Office (US)"]
 play = "in_order"
 spot_s = 30
+blackout = [22, 7]
 
 [[channels]]
 name = "Parks and Rec"
@@ -75,6 +79,7 @@ number = 7
 folders = ["TV/Parks and Recreation"]
 play = "in_order"
 spot_s = 30
+blackout = [22, 7]
 
 [[channels]]
 name = "Seinfeld"
@@ -82,6 +87,7 @@ number = 8
 folders = ["TV/Seinfeld"]
 play = "in_order"
 spot_s = 30
+blackout = [22, 7]
 
 [[channels]]
 name = "Downton Abbey"
@@ -89,3 +95,4 @@ number = 9
 folders = ["TV/Downton Abbey"]
 play = "in_order"
 spot_s = 30
+blackout = [22, 7]

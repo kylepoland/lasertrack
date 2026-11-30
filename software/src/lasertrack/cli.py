@@ -40,6 +40,7 @@ def main(argv: list[str] | None = None) -> None:
     f.add_argument("--no-build", action="store_true", help="only write links and confs")
     f.add_argument("--all", action="store_true", help="rebuild every channel, changed or not")
     f.add_argument("--dry-run", action="store_true", help="print what would be rebuilt and why; change nothing")
+    f.add_argument("--randomize", action="store_true", help="start every in-order channel at a random episode")
 
     n = sub.add_parser("nfc-test", help="print tag UIDs as they are read (stop the daemon first)")
     n.add_argument("--seconds", type=float, default=0, help="0 = until Ctrl-C")
@@ -117,7 +118,7 @@ def main(argv: list[str] | None = None) -> None:
                 print(f"{name}: would be removed")
             with tempfile.TemporaryDirectory() as tmp:
                 results = setup_channels(cfg, build_root=Path(tmp))
-                rebuild_changed(cfg, results, fs42, force_all=args.all, dry=True)
+                rebuild_changed(cfg, results, fs42, force_all=args.all, dry=True, randomize=args.randomize)
             print("Dry run: nothing was changed.")
             return
         removed = remove_stale_channels(cfg)
@@ -127,11 +128,33 @@ def main(argv: list[str] | None = None) -> None:
         results = setup_channels(cfg)
         configure_main(cfg.fs42.path)
         if not args.no_build:
-            rebuilt = rebuild_changed(cfg, results, fs42, force_all=args.all)
-            if (rebuilt or removed) and is_active(cfg.fs42.service):
-                # The player reads the schedules when it starts.
-                subprocess.run(["systemctl", "--user", "restart", cfg.fs42.service], check=False)
-                print(f"restarted {cfg.fs42.service}")
+            from .fs42 import start, stop
+
+            # A running FS42 player rebuilds any schedule it finds missing,
+            # from the confs it loaded at start (the old ones), racing our
+            # rebuild. So it is stopped before FS42's first command (the
+            # screen is black meanwhile) and started again afterwards; it
+            # reads the new confs and schedules when it starts.
+            was_active = is_active(cfg.fs42.service)
+            paused = False
+
+            def fs42_paused(*a: str) -> None:
+                nonlocal paused
+                if was_active and not paused:
+                    stop(cfg.fs42.service)
+                    paused = True
+                    print(f"stopped {cfg.fs42.service} during the rebuild")
+                fs42(*a)
+
+            try:
+                rebuild_changed(cfg, results, fs42_paused, force_all=args.all, randomize=args.randomize)
+            finally:
+                if paused:
+                    start(cfg.fs42.service)
+                    print(f"started {cfg.fs42.service}")
+                elif removed and was_active:
+                    subprocess.run(["systemctl", "--user", "restart", cfg.fs42.service], check=False)
+                    print(f"restarted {cfg.fs42.service}")
 
     elif args.cmd == "nfc-test":
         import time

@@ -92,6 +92,10 @@ class ChannelConfig:
     # idents. 10, 30 or 60: no slots; exactly one ident of that length after
     # each item, then the next one starts.
     spot_s: int = 0
+    # [start, end] hours: off air from start:00 to end:00 (black screen). An
+    # item that starts before start:00 still plays to the end; the next one
+    # starts at end:00. [] = on all day.
+    blackout: list[int] = field(default_factory=list)
 
 
 @dataclass
@@ -136,6 +140,10 @@ def load(path: Path = CONFIG_FILE) -> Config:
             raise ValueError(f"channel {ch.name!r}: play must be rotate, shuffle or in_order")
         if ch.spot_s not in (0, 10, 30, 60):
             raise ValueError(f"channel {ch.name!r}: spot_s must be 0, 10, 30 or 60")
+        if ch.blackout and (
+            len(ch.blackout) != 2 or not all(0 <= h <= 23 for h in ch.blackout) or ch.blackout[0] == ch.blackout[1]
+        ):
+            raise ValueError(f"channel {ch.name!r}: blackout must be [start_hour, end_hour], 0-23, not equal")
     numbers = [ch.number for ch in cfg.channels]
     if len(numbers) != len(set(numbers)):
         raise ValueError(f"two channels share a number: {numbers}")

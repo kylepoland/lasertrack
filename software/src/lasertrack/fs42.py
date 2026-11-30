@@ -117,8 +117,30 @@ def make_bumps(folder: Path, name: str, number: int) -> None:
 POOL_TAG = "shows"  # the one tag of a "shuffle" or "in_order" channel
 
 
+BLACK_IMAGE = "runtime/lt_black.png"  # made by configure_main; the standby image
+# Off air: FS42 loops this clip to fill each off-air hour. Not off_air_image:
+# FS42 (b555e2d) stores that one unwrapped and its catalog build fails
+# ("'CatalogEntry' object is not iterable"), then scheduling exits.
+BLACK_VIDEO = "runtime/lt_black_300s.mp4"
+
+
+def on_air_hours(blackout: list[int]) -> list[int]:
+    """Hours of the day with programming; [22, 7] -> 7..21."""
+    if not blackout:
+        return list(range(24))
+    start, end = blackout
+    off = {h % 24 for h in range(start, start + (end - start) % 24)}
+    return [h for h in range(24) if h not in off]
+
+
 def channel_conf(
-    name: str, number: int, content_dir: str, tags: list[str], play: str = "rotate", spot_s: int = 0
+    name: str,
+    number: int,
+    content_dir: str,
+    tags: list[str],
+    play: str = "rotate",
+    spot_s: int = 0,
+    blackout: list[int] | None = None,
 ) -> dict:
     """A 'standard' FS42 channel that plays its tags round the clock.
 
@@ -133,13 +155,17 @@ def channel_conf(
 
     spot_s > 0: schedule_increment 0 (no half-hour slots) and that ident as
     every slot's end_bump, so each item is followed by exactly one spot.
+
+    blackout [start, end]: those hours get no slot. FS42 treats an hour
+    without a slot as off air and loops off_air_video (black, silent) until
+    the next hour; an item started before the blackout plays to its end.
     """
     slot: dict = {}
     if play == "in_order":
         slot["sequence"] = "lt_in_order"
     if spot_s:
         slot["end_bump"] = f"{BUMP_TAG}/lt_ident_{spot_s:02d}s.mp4"
-    hours = {str(h): {"tags": tags[h % len(tags)], **slot} for h in range(24)}
+    hours = {str(h): {"tags": tags[h % len(tags)], **slot} for h in on_air_hours(blackout or [])}
     conf = {
         "network_name": name,
         "channel_number": number,
@@ -151,6 +177,8 @@ def channel_conf(
     }
     if spot_s:
         conf["schedule_increment"] = 0
+    if blackout:
+        conf["off_air_video"] = BLACK_VIDEO
     for day in DAYS:
         conf[day] = dict(hours)
     return {"station_conf": conf}
@@ -165,12 +193,21 @@ def configure_main(fs42_dir: Path) -> Path:
     - schedule_agent: extend schedules a week at a time when a day is left;
       --add_week alone built only ~3.5 days.
     """
-    black = fs42_dir / "runtime" / "lt_black.png"
+    black = fs42_dir / BLACK_IMAGE
     if not black.exists():
         black.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(
             ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=720x480",
              "-frames:v", "1", str(black)],
+            check=True,
+        )
+    video = fs42_dir / BLACK_VIDEO
+    if not video.exists():
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=720x480:r=30000/1001",
+             "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", "300",
+             "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest",
+             str(video)],
             check=True,
         )
     path = fs42_dir / "confs" / "main_config.json"
@@ -239,6 +276,7 @@ class ChannelSetup:
     chan_dir: Path
     play: str
     spot_s: int
+    blackout: list[int] = field(default_factory=list)
     # Why the channel needs a rebuild; empty = its settings and links are as
     # they were (the share's files are compared later, against FS42's catalog).
     reasons: list[str] = field(default_factory=list)
@@ -316,11 +354,11 @@ def setup_channels(cfg: Config, build_root: Path | None = None) -> list[ChannelS
                 raise ValueError(f"{ch.name}: exclude {e!r} matched {used.count(e)} folders, not 1")
         if not dry:
             make_bumps(chan_dir / BUMP_TAG, ch.name, ch.number)
-        conf = channel_conf(ch.name, ch.number, f"catalog/{slug}", tags, ch.play, ch.spot_s)
+        conf = channel_conf(ch.name, ch.number, f"catalog/{slug}", tags, ch.play, ch.spot_s, ch.blackout)
         if not dry:
             conf_path.parent.mkdir(parents=True, exist_ok=True)
             conf_path.write_text(json.dumps(conf, indent=2))
-        r = ChannelSetup(ch.name, conf_path, chan_dir, ch.play, ch.spot_s)
+        r = ChannelSetup(ch.name, conf_path, chan_dir, ch.play, ch.spot_s, list(ch.blackout))
         if (live_dir / PENDING).exists():
             r.reasons.append("not rebuilt since an earlier change")
         if old_conf is None:
@@ -368,7 +406,13 @@ def remove_stale_channels(cfg: Config) -> list[str]:
 
 
 def rebuild_changed(
-    cfg: Config, results: list[ChannelSetup], run, force_all: bool = False, dry: bool = False, log=print
+    cfg: Config,
+    results: list[ChannelSetup],
+    run,
+    force_all: bool = False,
+    dry: bool = False,
+    randomize: bool = False,
+    log=print,
 ) -> list[str]:
     """Rebuild the catalog and schedule of each channel that changed, keeping
     its place. `run(*args)` runs FS42's station_42.py. Returns the rebuilt
@@ -383,6 +427,9 @@ def rebuild_changed(
          so the new schedule, which starts at midnight, is on that item now;
       4. --add_week.
     Unchanged channels keep their schedule, position and play counts.
+
+    randomize: also rebuild every in-order channel and start each at a
+    random episode instead (a one-off, so they don't all look in step).
     """
     import datetime as dt
 
@@ -398,6 +445,8 @@ def rebuild_changed(
                 r.reasons.append(f"files on the share changed (+{added} -{gone})")
         if force_all and not r.reasons:
             r.reasons.append("--all")
+        if randomize and r.play == "in_order" and r.spot_s:
+            r.reasons.append("--randomize")
     todo = [r for r in results if r.reasons]
     for r in results:
         log(f"{r.name}: {'rebuild (' + ', '.join(r.reasons) + ')' if r.reasons else 'unchanged, left as it is'}")
@@ -412,11 +461,18 @@ def rebuild_changed(
     for r in todo:
         snap = snaps[r.name]
         fs42_db.restore_counts(db, snap)
-        if r.play == "in_order" and r.spot_s and snap.now_realpath:
+        if r.play == "in_order" and r.spot_s:
+            import random
+
             spot = fs42_db.spot_duration(db, r.name, r.spot_s)
-            first = fs42_db.set_sequence_start(db, snap, now, midnight, spot)
+            hours = set(on_air_hours(r.blackout))
+            first = fs42_db.set_sequence_start(
+                db, snap, now, midnight, spot, hours, rng=random.Random() if randomize else None
+            )
             if first:
-                log(f"{r.name}: was on {Path(snap.now_realpath).name}; schedule starts at midnight with {Path(first).name}")
+                was = snap.now_realpath or snap.next_realpath
+                why = "random start" if randomize else f"was {'on' if snap.now_realpath else 'due'}: {Path(was).name}"
+                log(f"{r.name}: {why}; today's schedule starts with {Path(first).name}")
     run("--add_week", *names)
     for r in todo:
         (cfg.fs42.path / "catalog" / _slug(r.name) / PENDING).unlink(missing_ok=True)

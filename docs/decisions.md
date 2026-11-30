@@ -1217,3 +1217,38 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
   `update_sequence_index_by_path` sets it; `catalog_entries.count`), so FS42
   stays unmodified. A removed channel's rows (schedule, catalog, sequences)
   are deleted too; LT TV's 1,653 leftover catalog rows go on the next run.
+
+## 2026-11-30 — Night blackout on the in-order channels; one-off random starts
+
+- **Channels 5–9 are off air 22:00–07:00** (Kyle): `blackout = [22, 7]`.
+  Those hours get no slot; FS42 treats an hour without one as off air and
+  loops `off_air_video`, a 5-minute black, silent clip
+  (`runtime/lt_black_300s.mp4`, made by `fs42-setup`). Not `off_air_image`:
+  FS42 (b555e2d) stores that one wrongly, its catalog build logs
+  "'CatalogEntry' object is not iterable", and scheduling then exits with
+  "no time slots". That failed the first run on the Pi.
+  An episode that starts before 22:00 plays to its end (FS42 schedules the
+  whole item in the hour it starts), then the screen is black until 07:00,
+  when the next episode starts. Movies and Sitcoms stay on all night.
+- **Place-keeping simulates FS42 instead of assuming back-to-back play.**
+  With a blackout, the schedule from midnight is black until 07:00, so the
+  start episode is found by simulating FS42's rule (items back to back in
+  on-air hours, an item runs to its end, black to the next hour otherwise)
+  from each candidate start. If nothing was on (rebuilt during the
+  blackout), the episode that was due next is made the one due next.
+  Checked against a copy of the Pi's database, moving from no blackout to
+  the blackout: 34 of 35 cases on the right episode, 1 "comes next".
+- **`fs42-setup --randomize`**: rebuild every in-order channel and start
+  each at a random episode (Kyle; a one-off, so the five channels don't all
+  run in step from S01E01). Play counts are still kept.
+- **`fs42-setup` stops FS42 while it rebuilds** and starts it afterwards
+  (the screen is black for a minute or two). The running player has a
+  schedule agent that rebuilds any channel left without a schedule, from
+  the confs it loaded when it started. In the failed run it rebuilt The
+  Office with the old settings (no blackout) while ours was in progress.
+- **Verified on the Pi (2026-11-30, 14:45 → 14:52):** only channels 5–9
+  rebuilt; Movies and Sitcoms played on untouched; every in-order channel
+  was on the same episode as before (Parks and Rec and Seinfeld to the
+  minute). Each night, the last episode starting before 22:00 plays to its
+  end, then black until the next episode at 07:00. `--randomize` then put
+  the five channels at random points.
