@@ -1183,4 +1183,37 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
 - **`fs42-setup` now starts the schedules over**: it removes `lt_*`
   channels no longer in the config, deletes all schedules and restarts
   sequences, so in-order channels begin again at episode 1 each time it
-  runs.
+  runs. (Superseded the same day; see below.)
+
+## 2026-11-30 — Rebuild only changed channels, and keep their place
+
+- **`fs42-setup` rebuilds only the channels that changed** (Kyle): a new
+  channel, its conf (settings), its links (folders or exclusions), or the
+  share's files differing from FS42's catalog (a film or episode added or
+  removed). The rest keep their schedule, position and play counts.
+  `--dry-run` prints what would rebuild and why; `--all` rebuilds everything.
+- **A failed or skipped rebuild is remembered.** The conf is written before
+  FS42 rebuilds, so the next run would see no difference; a
+  `.lt_rebuild_pending` file in the channel's catalog folder flags it until
+  the rebuild finishes.
+- **Correction:** the earlier note that keeping positions would skip a week
+  was wrong. When FS42 deletes a schedule it winds each sequence back to the
+  episode on at midnight today, and the new schedule starts at midnight. The
+  reset to episode 1 came only from our `--rebuild_sequences` step, now
+  dropped.
+- **An in-order channel carries on from the episode that was on now, not at
+  midnight.** Before the rebuild, the episode on air is noted by its real
+  file on the share (so renamed or renumbered links don't matter). Afterwards
+  the sequence is set to start at midnight with the episode that makes the
+  new schedule (episode + spot, back to back) reach that one now. A schedule
+  must start with a whole episode at midnight, so the episode is right but
+  the minute can be off by up to most of an episode. When a long episode
+  just before it means no start lands on it, the one before plays now and
+  it comes on next, so nothing is skipped. Checked against a copy of the
+  Pi's database: 35 of 35 cases (5 channels × 7 times) on the right episode.
+- **Play counts are saved and put back** (by real file), so a rebuilt
+  Sitcoms or Movies channel doesn't restart its "least played first" cycle.
+- **Writes to FS42's database mirror FS42's own** (`current_index` as its
+  `update_sequence_index_by_path` sets it; `catalog_entries.count`), so FS42
+  stays unmodified. A removed channel's rows (schedule, catalog, sequences)
+  are deleted too; LT TV's 1,653 leftover catalog rows go on the next run.

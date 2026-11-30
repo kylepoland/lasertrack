@@ -12,6 +12,7 @@ import logging
 import os
 import subprocess
 import time
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from .config import Config
@@ -227,20 +228,70 @@ def _link_folder(dst: Path, src: Path, exclude: list[str]) -> list[str]:
     return used
 
 
-def setup_channels(cfg: Config, dry_run: bool = False) -> list[Path]:
+PENDING = ".lt_rebuild_pending"  # in a channel's catalog folder
+VIDEO_EXTS = {".mp4", ".mpg", ".mpeg", ".avi", ".mov", ".mkv", ".ts", ".m4v", ".webm", ".wmv"}  # FS42's list
+
+
+@dataclass
+class ChannelSetup:
+    name: str
+    conf_path: Path
+    chan_dir: Path
+    play: str
+    spot_s: int
+    # Why the channel needs a rebuild; empty = its settings and links are as
+    # they were (the share's files are compared later, against FS42's catalog).
+    reasons: list[str] = field(default_factory=list)
+
+
+def _link_layout(chan_dir: Path) -> dict[str, str]:
+    """Every link under a channel folder (bump folder aside) and its target."""
+    layout = {}
+    if not chan_dir.is_dir():
+        return layout
+    for root, dirs, files in os.walk(chan_dir):
+        dirs[:] = [d for d in dirs if not (root == str(chan_dir) and d == BUMP_TAG)]
+        for n in dirs + files:
+            p = Path(root) / n
+            if p.is_symlink():
+                layout[str(p.relative_to(chan_dir))] = os.readlink(p)
+    return layout
+
+
+def channel_media(chan_dir: Path) -> set[str]:
+    """Real paths of the video files a channel can play (idents excluded)."""
+    found = set()
+    for root, dirs, files in os.walk(chan_dir, followlinks=True):
+        dirs[:] = [d for d in dirs if not d.startswith(".") and not (root == str(chan_dir) and d == BUMP_TAG)]
+        for f in files:
+            if not f.startswith(".") and Path(f).suffix.lower() in VIDEO_EXTS:
+                found.add(os.path.realpath(Path(root) / f))
+    return found
+
+
+def setup_channels(cfg: Config, build_root: Path | None = None) -> list[ChannelSetup]:
     """Make catalog folders of symlinks into the read-only share, and confs.
 
     rotate: catalog/<slug>/<tag> -> /mnt/media/<folder>, one tag per folder.
     shuffle / in_order: catalog/<slug>/shows/NN <folder> -> /mnt/media/<folder>,
     numbered so path order is the order listed. FS42 reads through the links;
     the mount is read-only, so nothing FS42 does can change the media.
+
+    Each result says whether the conf or the links changed since last time.
+    With build_root (a dry run), the links go under build_root/<slug>
+    instead and no conf, ident or FS42 folder is written.
     """
+    dry = build_root is not None
     fs42_dir = cfg.fs42.path
     media = Path(cfg.media_root)
-    written = []
+    results = []
     for ch in cfg.channels:
         slug = _slug(ch.name)
-        chan_dir = fs42_dir / "catalog" / slug
+        live_dir = fs42_dir / "catalog" / slug
+        chan_dir = build_root / slug if dry else live_dir
+        conf_path = fs42_dir / "confs" / f"{slug}.json"
+        old_conf = json.loads(conf_path.read_text()) if conf_path.exists() else None
+        old_links = _link_layout(live_dir)
         pooled = ch.play != "rotate"
         tags = [POOL_TAG] if pooled else []
         links = []
@@ -251,32 +302,53 @@ def setup_channels(cfg: Config, dry_run: bool = False) -> list[Path]:
                 tag = "".join(c if c.isalnum() else "_" for c in Path(folder).name.lower())
                 tags.append(tag)
                 links.append((Path(tag), media / folder))
-        if not dry_run:
-            chan_dir.mkdir(parents=True, exist_ok=True)
-            for old in chan_dir.iterdir():
-                if old.name != BUMP_TAG:
-                    _clear_links(old)
-            if pooled:
-                (chan_dir / POOL_TAG).mkdir()
-            used = []
-            for rel, target in links:
-                used += _link_folder(chan_dir / rel, target, ch.exclude)
-            for e in ch.exclude:
-                if used.count(e) != 1:
-                    raise ValueError(f"{ch.name}: exclude {e!r} matched {used.count(e)} folders, not 1")
+        chan_dir.mkdir(parents=True, exist_ok=True)
+        for old in chan_dir.iterdir():
+            if old.name not in (BUMP_TAG, PENDING):
+                _clear_links(old)
+        if pooled:
+            (chan_dir / POOL_TAG).mkdir()
+        used = []
+        for rel, target in links:
+            used += _link_folder(chan_dir / rel, target, ch.exclude)
+        for e in ch.exclude:
+            if used.count(e) != 1:
+                raise ValueError(f"{ch.name}: exclude {e!r} matched {used.count(e)} folders, not 1")
+        if not dry:
             make_bumps(chan_dir / BUMP_TAG, ch.name, ch.number)
-        conf_path = fs42_dir / "confs" / f"{slug}.json"
         conf = channel_conf(ch.name, ch.number, f"catalog/{slug}", tags, ch.play, ch.spot_s)
-        if not dry_run:
+        if not dry:
             conf_path.parent.mkdir(parents=True, exist_ok=True)
             conf_path.write_text(json.dumps(conf, indent=2))
-        written.append(conf_path)
-    return written
+        r = ChannelSetup(ch.name, conf_path, chan_dir, ch.play, ch.spot_s)
+        if (live_dir / PENDING).exists():
+            r.reasons.append("not rebuilt since an earlier change")
+        if old_conf is None:
+            r.reasons.append("new channel")
+        else:
+            if old_conf != conf:
+                r.reasons.append("settings changed")
+            if old_links != _link_layout(chan_dir):
+                r.reasons.append("folders or exclusions changed")
+        if r.reasons and not dry:
+            # Cleared once FS42 has rebuilt the channel, so a failed or
+            # skipped (--no-build) rebuild is caught by the next run.
+            (live_dir / PENDING).write_text(", ".join(r.reasons) + "\n")
+        results.append(r)
+    return results
 
 
-def remove_stale_channels(cfg: Config) -> list[Path]:
+def stale_channels(cfg: Config) -> list[str]:
+    """Names of lt_* channels in FS42's confs that config.toml no longer lists."""
+    keep = {_slug(ch.name) for ch in cfg.channels}
+    confs = sorted((cfg.fs42.path / "confs").glob("lt_*.json"))
+    return [json.loads(c.read_text())["station_conf"]["network_name"] for c in confs if c.stem not in keep]
+
+
+def remove_stale_channels(cfg: Config) -> list[str]:
     """Delete lt_* channels no longer in config.toml: the conf, the catalog
-    links and the generated idents. Nothing on the share is touched."""
+    links and the generated idents. Nothing on the share is touched.
+    Returns the removed channels' names."""
     fs42_dir = cfg.fs42.path
     keep = {_slug(ch.name) for ch in cfg.channels}
     removed = []
@@ -288,7 +360,64 @@ def remove_stale_channels(cfg: Config) -> list[Path]:
         if chan_dir.is_dir():
             for ident in (chan_dir / BUMP_TAG).glob("lt_ident_*.mp4"):
                 ident.unlink()
+            (chan_dir / PENDING).unlink(missing_ok=True)
             _clear_links(chan_dir)
+        removed.append(json.loads(conf.read_text())["station_conf"]["network_name"])
         conf.unlink()
-        removed.append(conf)
     return removed
+
+
+def rebuild_changed(
+    cfg: Config, results: list[ChannelSetup], run, force_all: bool = False, dry: bool = False, log=print
+) -> list[str]:
+    """Rebuild the catalog and schedule of each channel that changed, keeping
+    its place. `run(*args)` runs FS42's station_42.py. Returns the rebuilt
+    channels' names.
+
+    Changed: new, settings, links, or the share's files differ from FS42's
+    catalog (a film or episode added or removed). For each:
+      1. note what is on now and every file's play count;
+      2. --rebuild_catalog (FS42 also deletes the schedule; it winds the
+         sequence back to the item on at midnight);
+      3. put the play counts back; for an in-order channel, set the sequence
+         so the new schedule, which starts at midnight, is on that item now;
+      4. --add_week.
+    Unchanged channels keep their schedule, position and play counts.
+    """
+    import datetime as dt
+
+    from . import fs42_db
+
+    db = cfg.fs42.path / fs42_db.DB_NAME
+    for r in results:
+        if not r.reasons:
+            on_disk = channel_media(r.chan_dir)
+            catalogued = fs42_db.catalog_realpaths(db, r.name)
+            added, gone = len(on_disk - catalogued), len(catalogued - on_disk)
+            if added or gone:
+                r.reasons.append(f"files on the share changed (+{added} -{gone})")
+        if force_all and not r.reasons:
+            r.reasons.append("--all")
+    todo = [r for r in results if r.reasons]
+    for r in results:
+        log(f"{r.name}: {'rebuild (' + ', '.join(r.reasons) + ')' if r.reasons else 'unchanged, left as it is'}")
+    if not todo or dry:
+        return [r.name for r in todo]
+    now = dt.datetime.now()
+    snaps = {r.name: fs42_db.snapshot(db, r.name, now) for r in todo}
+    names = [r.name for r in todo]
+    run("--rebuild_catalog", *names)
+    now = dt.datetime.now()
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    for r in todo:
+        snap = snaps[r.name]
+        fs42_db.restore_counts(db, snap)
+        if r.play == "in_order" and r.spot_s and snap.now_realpath:
+            spot = fs42_db.spot_duration(db, r.name, r.spot_s)
+            first = fs42_db.set_sequence_start(db, snap, now, midnight, spot)
+            if first:
+                log(f"{r.name}: was on {Path(snap.now_realpath).name}; schedule starts at midnight with {Path(first).name}")
+    run("--add_week", *names)
+    for r in todo:
+        (cfg.fs42.path / "catalog" / _slug(r.name) / PENDING).unlink(missing_ok=True)
+    return names

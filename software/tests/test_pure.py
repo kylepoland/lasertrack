@@ -78,7 +78,8 @@ def test_setup_channels_links_into_media(tmp_path, monkeypatch):
         '[[channels]]\nname = "LT Movies"\nnumber = 3\nfolders = ["Movies"]\n'
     )
     cfg = load(cfg_file)
-    [conf] = setup_channels(cfg)
+    [res] = setup_channels(cfg)
+    conf = res.conf_path
     link = tmp_path / "fs42" / "catalog" / "lt_movies" / "movies"
     assert link.is_symlink() and (link / "film.mkv").exists()
     assert json.loads(conf.read_text())["station_conf"]["content_dir"] == "catalog/lt_movies"
@@ -121,7 +122,8 @@ def test_exclude_and_pooled_order(tmp_path, monkeypatch):
     # Dropping a channel removes its links and conf, never the media.
     cfg.channels = cfg.channels[:1]
     [gone] = remove_stale_channels(cfg)
-    assert gone.name == "lt_saga.json" and not shows.exists()
+    assert gone == "Saga" and not shows.exists()
+    assert not (tmp_path / "fs42" / "confs" / "lt_saga.json").exists()
     assert (media / "TV" / "Show A" / "Season 01" / "x.mkv").read_text() == "x"
 
 

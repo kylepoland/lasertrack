@@ -159,10 +159,21 @@ ssh lasertrack '~/lasertrack/.venv/bin/lasertrack fs42-setup'
 ```
 
 This symlinks the folders named under `[[channels]]` in `config.toml` (from
-the read-only share) into FS42's catalog, removes `lt_*` channels no longer
-listed, measures every file's duration (the first time takes a while), and
-builds a fresh week of schedules. The lineup (channels 3–9) and the options
-(`play`, `spot_s`, `exclude`) are explained in `config/config.example.toml`. Then reboot, or
+the read-only share) into FS42's catalog and removes `lt_*` channels no
+longer listed. Then it rebuilds **only the channels that changed**: new,
+settings or folders edited, or files on the share added or removed. Each
+rebuilt channel keeps its play counts, and an in-order channel carries on
+from the episode that was on. Unchanged channels are left alone. The lineup
+(channels 3–9) and the options (`play`, `spot_s`, `exclude`) are explained in
+`config/config.example.toml`.
+
+```bash
+ssh lasertrack '~/lasertrack/.venv/bin/lasertrack fs42-setup --dry-run'   # what would rebuild, and why
+```
+
+`--all` rebuilds every channel anyway. If FS42 is playing, it is restarted
+afterwards so it reads the new schedules.
+Then reboot, or
 `systemctl --user restart lasertrack`; channels start on their own.
 
 **C. Cartridges through Plex**

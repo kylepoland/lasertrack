@@ -38,6 +38,8 @@ def main(argv: list[str] | None = None) -> None:
 
     f = sub.add_parser("fs42-setup", help="symlink test channels into FieldStation42 and build schedules")
     f.add_argument("--no-build", action="store_true", help="only write links and confs")
+    f.add_argument("--all", action="store_true", help="rebuild every channel, changed or not")
+    f.add_argument("--dry-run", action="store_true", help="print what would be rebuilt and why; change nothing")
 
     n = sub.add_parser("nfc-test", help="print tag UIDs as they are read (stop the daemon first)")
     n.add_argument("--seconds", type=float, default=0, help="0 = until Ctrl-C")
@@ -93,25 +95,43 @@ def main(argv: list[str] | None = None) -> None:
 
         if not cfg.channels:
             sys.exit("No [[channels]] in config.toml.")
-        from .fs42 import configure_main, remove_stale_channels
+        from . import fs42_db
+        from .fs42 import (
+            configure_main,
+            is_active,
+            rebuild_changed,
+            remove_stale_channels,
+            stale_channels,
+        )
 
-        for p in remove_stale_channels(cfg):
-            print(f"removed {p}")
-        for p in setup_channels(cfg) + [configure_main(cfg.fs42.path)]:
-            print(f"wrote {p}")
+        db = cfg.fs42.path / fs42_db.DB_NAME
+        py = str(cfg.fs42.path / "env" / "bin" / "python3")
+
+        def fs42(*a: str) -> None:
+            subprocess.run([py, "station_42.py", *a], cwd=cfg.fs42.path, check=True)
+
+        if args.dry_run:
+            import tempfile
+
+            for name in stale_channels(cfg):
+                print(f"{name}: would be removed")
+            with tempfile.TemporaryDirectory() as tmp:
+                results = setup_channels(cfg, build_root=Path(tmp))
+                rebuild_changed(cfg, results, fs42, force_all=args.all, dry=True)
+            print("Dry run: nothing was changed.")
+            return
+        removed = remove_stale_channels(cfg)
+        for name in removed:
+            fs42_db.drop_station(db, name)
+            print(f"removed channel {name}")
+        results = setup_channels(cfg)
+        configure_main(cfg.fs42.path)
         if not args.no_build:
-            py = str(cfg.fs42.path / "env" / "bin" / "python3")
-
-            def fs42(*a: str) -> None:
-                subprocess.run([py, "station_42.py", *a], cwd=cfg.fs42.path, check=True)
-
-            # Catalog: measures each file's duration (headers only, read-only).
-            fs42("--rebuild_catalog")
-            # Start over: schedules built from the old channel list are
-            # dropped, and in-order channels begin again at their first file.
-            fs42("--delete_schedules")
-            fs42("--rebuild_sequences")
-            fs42("--add_week")
+            rebuilt = rebuild_changed(cfg, results, fs42, force_all=args.all)
+            if (rebuilt or removed) and is_active(cfg.fs42.service):
+                # The player reads the schedules when it starts.
+                subprocess.run(["systemctl", "--user", "restart", cfg.fs42.service], check=False)
+                print(f"restarted {cfg.fs42.service}")
 
     elif args.cmd == "nfc-test":
         import time
