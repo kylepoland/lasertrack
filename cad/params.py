@@ -284,16 +284,13 @@ GRILLE_PITCH = 5.0
 GRILLE_X = 36.0             # extent across the slots (kept on the flat top)
 GRILLE_Y = 50.0             # slot length
 
-# NFC reader (Kyle's RC522). NOMINAL 60 x 40 board, header on a short edge,
-# antenna loop at the other end. Stands upright behind the slot's back wall,
-# through a slot in the plate, resting on a printed cradle on the floor.
-READER_W = 60.0
-READER_H = 40.0
-READER_T = 1.6
-READER_GAP = 3.0            # behind the slot's back wall (plunger sockets stick out 0.9)
-READER_X = -10.0            # board centre; the loop sits ~10 off-centre, so the
-                            # loop is roughly centred on the cartridge
-READER_BOTTOM_Z = 26.0      # tune after the read test: set by the cradle height
+# Slot board headers in the box (slot_pcb.py). J1 and J2 point down; a straight
+# dupont plug goes on each, and the plate has an opening under them.
+HEADER_BODY_H = 2.5         # NOMINAL: plastic spacer of a 2.54 mm pin header
+DUPONT_HOUSING_L = 14.0     # NOMINAL: dupont female housing length
+DUPONT_WIRE_BEND = 8.0      # below the plug before the wires turn sideways
+HEADER_OPENING_MARGIN = 3.0 # in X beyond the outer pins: fingers on the plugs
+HEADER_OPENING_Y = 5.0      # in Y beyond the plug faces: room for the wires
 
 # --- Front panel parts ----------------------------------------------------
 # Every part is a parameter block so a different screen or button can be

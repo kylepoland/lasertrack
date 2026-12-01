@@ -342,10 +342,7 @@ known failure point); a 2.54 mm pin strip (could bridge pads).
   off, and follow the power sequence in `electronics/slot_pcb.md`.
 - When parts arrive: check the WCH-LinkE's idle SWIO voltage with a meter
   (only matters a little now that the slot has 1 kΩ in series).
-- The slot PCB's Pi header pins hang 8.4 mm under the slot, plus dupont
-  plugs: the box risers need about 15 mm, or switch to right-angle headers.
 - Routing for the LED wires inside the cartridge shell.
-- Risers for the deeper `slot_pcb` in the box; `box.py` still uses `slot.py`.
 - Check one pin with calipers when they arrive.
 - Cartridge firmware: a PlatformIO project in `firmware/` (ch32v003fun
   toolchain or WCH's SDK). The box protocol: ID, LED commands, storage, updates.

@@ -24,4 +24,6 @@ means editing its block and rebuilding.
 | Pi and screen screws | M2.5 x 6 (8) | Pi onto the plate standoffs (4), screen onto its posts (4) | `PI_PILOT`, `LCD_PILOT` |
 | Feet | Printed, glued in | Or stick-on rubber bumpers | `FOOT_*` |
 
-Already owned: Raspberry Pi 4 (2 GB), RC522 reader, spring ball plungers.
+Already owned: Raspberry Pi 4 (2 GB), spring ball plungers, and (2026-11-30) every part above
+except the PCBs; their sizes still need measuring (see `cad/models/panel_test.py`).
+The RC522 reader is no longer used (pogo pins replaced NFC).

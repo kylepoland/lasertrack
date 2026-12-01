@@ -229,9 +229,10 @@ First pass modelled 2026-11-20; details and reasons in `decisions.md`.
   volume knob, perforated air intake.
 - Back: power jack, HDMI, AV jack, output switch, Pi Ethernet/USB.
 - SD card: reached by removing the back top tile (four screws underneath).
-- **Open:** the pogo-pin board and its mounting under the slot floor (replaces
-  the NFC reader mount); every bought part's real dimensions; how it looks and
-  prints.
+- Slot: the pogo-pin slot (`slot_pcb.py`) on 13 mm risers; its header
+  plugs pass through an opening in the plate (2026-11-30).
+- **Open:** every bought part's real dimensions (test pieces in
+  `panel_test.py`); how it looks and prints.
 
 ## Scope
 

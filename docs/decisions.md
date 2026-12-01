@@ -1252,3 +1252,26 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
   minute). Each night, the last episode starting before 22:00 plays to its
   end, then black until the next episode at 07:00. `--randomize` then put
   the five channels at random points.
+
+## 2026-11-30 — Box updated for the pogo-pin slot; panel test pieces
+
+- **`box.py` now uses `slot_pcb.py` and `cartridge_pcb.py`.** The slot is
+  1 mm deeper, so the risers are 13 mm (were 14) and the rim stays flush
+  with the top. The slot board, pogo pins, its screw heads and the cartridge
+  PCB are in the overlap check (34 parts, zero overlaps).
+- **NFC reader, its cradle and its plate slot removed** from the box (NFC was
+  replaced on 2026-11-24).
+- **The slot board's headers stay straight; the plate gets an opening under
+  them** (Kyle). J1 (to the Pi) and J2 (programmer) plus straight dupont
+  plugs reach 3.3 mm below the plate top. A 40 x 15 mm opening under both
+  lets the plugs and wires drop into the bottom shell, which has ~18 mm
+  under the plugs for the wires to bend; they loop back up to the Pi. Chosen
+  over right-angle headers (a parts change) and a taller box. The header
+  body and dupont housing lengths are NOMINAL in `params.py`.
+- **Panel test pieces before the panels** (`cad/models/panel_test.py`). Kyle
+  now has all the box's bought parts except the PCBs. Three slices cut from
+  the real front and back panels, so they can't drift from them, plus a
+  ladder of each round hole at nominal and +/-0.2, +/-0.4 mm and the HDMI
+  cutout at four sizes. All 3 mm thick and printed face-down like the panels,
+  so bushings and nuts engage as they will in the box. The winning sizes go
+  into `params.py`; the panels follow on the next build.

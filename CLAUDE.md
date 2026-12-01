@@ -44,9 +44,10 @@ Commands, run from `cad/`:
 uv sync                                   # install Python 3.12 + build123d
 uv run python models/cartridge.py         # build one model
 uv run python models/slot.py              # slot (imports and checks against the cartridge)
-uv run python models/box.py               # set-top box (imports the slot and cartridge; ~15 s)
+uv run python models/box.py               # set-top box (imports slot_pcb and cartridge_pcb; ~15 s)
 uv run python models/cartridge_pcb.py     # cartridge with the contact PCB (successor to cartridge.py)
 uv run python models/slot_pcb.py          # slot with pogo pins and the slot PCB (successor to slot.py)
+uv run python models/panel_test.py        # panel slices and hole ladders for fitting the box's bought parts
 ```
 
 The PCBs are KiCad projects in `electronics/`, generated from

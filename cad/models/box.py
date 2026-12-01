@@ -20,15 +20,18 @@ Parts and how they print (all matte PLA, 0.20 mm layers):
                        more than 45 deg. Screw columns rise from the floor;
                        screw counterbores in the floor use bridge layers.
   plate                Chassis plate (lime). Prints flat. Carries the slot
-                       risers, the Pi standoffs and the NFC reader slot.
+                       risers and the Pi standoffs; an opening under the slot
+                       board's headers lets the dupont plugs and wires pass
+                       down into the bottom shell.
   front_panel          Prints face-down (textured face). Window, button and
   back_panel           knob holes, perforated intake; back: ports and jacks.
   button_cap (x5)      Print flange-down.
   knob                 Print top-face-down (indicator groove bridges).
   foot (x4)            Print flat. Glue into the floor pockets.
-  reader_cradle        Holds the RC522 upright at READER_BOTTOM_Z. Print flat.
 
-Assembly: the slot (slot.py), Pi and reader go on the plate. Top tiles sit
+Assembly: the pogo-pin slot (slot_pcb.py, with its board screwed in) and the
+Pi go on the plate. The slot board's J1 (to the Pi) and J2 (programmer)
+headers point down; their dupont plugs reach through the plate opening. Top tiles sit
 on the plate. The bottom shell goes under, and eight M3 x 35 screws from
 underneath pass up through its columns and the plate into the top tiles'
 tabs, clamping all three. The panels drop into the ends and are held by two
@@ -56,7 +59,9 @@ from build123d import (
 
 import cartridge as cart
 import params as p
+import cartridge_pcb as cp
 import slot as sl
+import slot_pcb as sp
 
 OUT = Path(__file__).resolve().parent.parent / "out"
 
@@ -83,7 +88,7 @@ ZS = H - sl.Y_TOP
 SLOT_TF = Pos(0, YS, ZS) * Rot(90, 0, 0)
 SLOT_BACK_Y = YS - sl.ZB
 SLOT_FRONT_Y = YS - sl.ZF
-SLOT_BASE_Z = ZS + sl.Y_BOT
+SLOT_BASE_Z = ZS + sp.Y_BOT
 Y_SPLIT = SLOT_BACK_Y + FC              # front tile ends here, back tile starts TILE_GAP later
 
 # Pi 4 board.
@@ -94,10 +99,11 @@ PI_ZB = PT + p.PI_STANDOFF
 PI_ZT = PI_ZB + p.PI_T
 PI_CX, PI_CY = (p.PI_X0 + PI_X1) / 2, (PI_Y0 + PI_Y1) / 2
 
-# Reader board.
-READER_Y0 = SLOT_BACK_Y + p.READER_GAP
-READER_Y1 = READER_Y0 + p.READER_T
-READER_YC = (READER_Y0 + READER_Y1) / 2
+# Slot board headers (pins down) and their dupont plugs, in box coordinates.
+HEADER_Y = YS - p.SPCB_HEADER_Z
+SPCB_UNDER_Z = ZS + sp.SPCB_TOP - p.SPCB_THICK          # slot board underside
+DUPONT_Z0 = SPCB_UNDER_Z - p.HEADER_BODY_H - p.DUPONT_HOUSING_L   # plug bottom
+WIRE_Z0 = DUPONT_Z0 - p.DUPONT_WIRE_BEND                         # wires bent away
 
 TAB_X_IN = p.SHELL_SCREW_X - p.COLUMN_OD / 2   # inner end of a top-tile tab
 
@@ -276,6 +282,14 @@ def riser_positions():
     return [(x, YS - z) for x, z in sl.base_holes()]
 
 
+def header_opening():
+    """x0, x1, y0, y1 of the plate opening under J1 and J2."""
+    m = p.HEADER_OPENING_MARGIN
+    xs = [x for x1, n in p.SPCB_HEADERS for x in (x1, x1 + (n - 1) * 2.54)]
+    return (min(xs) - 1.27 - m, max(xs) + 1.27 + m,
+            HEADER_Y - 1.27 - p.HEADER_OPENING_Y, HEADER_Y + 1.27 + p.HEADER_OPENING_Y)
+
+
 def make_plate():
     plate = box(-HW, HW, PLATE_FRONT, PLATE_BACK, PB, PT)
     for sx in (-1, 1):   # side strips run the full length: the lime stripe at the seam
@@ -290,9 +304,8 @@ def make_plate():
     for x, y in riser_positions():
         plate += zcyl(x, y, PT - 0.01, SLOT_BASE_Z, p.RISER_OD)
         plate -= zcyl(x, y, PB + 1.0, SLOT_BASE_Z + 1, p.SLOT_SCREW_PILOT)
-    # Reader passes down through the plate; the slot locates it front-to-back.
-    rx0, rx1 = p.READER_X - p.READER_W / 2 - 0.5, p.READER_X + p.READER_W / 2 + 0.5
-    plate -= box(rx0, rx1, READER_Y0 - 0.2, READER_Y1 + 0.2, PB - 1, PT + 1)
+    # Opening under the slot board's headers for the dupont plugs and wires.
+    plate -= box(*header_opening(), PB - 1, PT + 1)
     # Wire pass-through between the compartments.
     plate -= Pos(-60, 10, (PB + PT) / 2) * extrude(Pos(0, 0, -5) * Rectangle(30, 12), 10)
     return plate
@@ -470,16 +483,6 @@ def make_foot():
     return chamfer(f.edges().group_by(Axis.Z)[0], 1.0)
 
 
-def make_reader_cradle():
-    """Block on the floor; the reader's bottom edge sits in its groove."""
-    x0, x1 = p.READER_X - 20, p.READER_X + 20
-    top = p.READER_BOTTOM_Z + 2.0
-    c = box(x0, x1, READER_YC - 5, READER_YC + 5, p.BOTTOM_SKIN, top)
-    c -= box(x0 - 1, x1 + 1, READER_YC - p.READER_T / 2 - FC, READER_YC + p.READER_T / 2 + FC,
-             p.READER_BOTTOM_Z, top + 1)
-    return c
-
-
 # --- Placements of the small parts in the assembly ------------------------------
 
 def placed_caps(cap):
@@ -500,14 +503,26 @@ def placed_feet(foot):
 
 def bought_parts():
     out = {}
-    slot = SLOT_TF * sl.make_slot()
+    slot = SLOT_TF * sp.make_slot()
     plungers, _, _ = sl.make_plungers()
-    front, back = cart.build()
     fwd = Pos(0, 0, sl.CART_SHIFT_Z)
     out["slot"] = slot
     out["plungers"] = SLOT_TF * Compound(plungers)
-    out["cartridge_front"] = SLOT_TF * fwd * front
-    out["cartridge_back"] = SLOT_TF * fwd * back
+    out["cartridge_front"] = SLOT_TF * fwd * cp.make_front()
+    out["cartridge_back"] = SLOT_TF * fwd * cp.make_back()
+    out["cartridge_pcb"] = SLOT_TF * fwd * cp.make_board(pushed_up=True)
+    out["slot_board"] = SLOT_TF * sp.make_board()
+    out["pogo_pins"] = SLOT_TF * Compound(sp.make_pins(seated=True))
+    out["slot_screws"] = SLOT_TF * Compound(sp.make_screws())
+    # Header bodies and dupont plugs under the slot board, then room for the
+    # wires to bend away (one envelope per header).
+    dup = []
+    for x1, n in p.SPCB_HEADERS:
+        xa, xb = x1 - 1.27, x1 + (n - 1) * 2.54 + 1.27
+        dup.append(box(xa, xb, HEADER_Y - 1.27, HEADER_Y + 1.27, SPCB_UNDER_Z - p.HEADER_BODY_H, SPCB_UNDER_Z))
+        dup.append(box(xa, xb, HEADER_Y - 1.27, HEADER_Y + 1.27, DUPONT_Z0, SPCB_UNDER_Z - p.HEADER_BODY_H))
+        dup.append(box(xa, xb, HEADER_Y - 1.27, HEADER_Y + 1.27, WIRE_Z0, DUPONT_Z0))
+    out["dupont"] = Compound(dup)
 
     x0, x1 = p.PI_X0, PI_X1
     pi = [box(x0, x1, PI_Y0, PI_Y1, PI_ZB, PI_ZT),
@@ -546,9 +561,6 @@ def bought_parts():
            Pos(p.ENC_X, 0, cz) * extrude(Pos(0, y_tip, 0) * Rot(-90, 0, 0) * shaft, amount=FP_FRONT - 1.0 - y_tip, dir=(0, 1, 0))]
     out["encoder"] = Compound(enc)
 
-    out["reader"] = box(p.READER_X - p.READER_W / 2, p.READER_X + p.READER_W / 2, READER_Y0, READER_Y1,
-                        p.READER_BOTTOM_Z, p.READER_BOTTOM_Z + p.READER_H)
-
     z = p.BACK_ROW_Z
     out["dc_jack"] = ycyl(p.DC_JACK_X, z, BP_INNER - 18, BP_INNER - 0.01, 11.0)
     out["av_jack"] = ycyl(p.AV_JACK_X, z, BP_INNER - 18, BP_INNER - 0.01, 8.0)
@@ -564,7 +576,6 @@ def printed_parts():
     parts = {
         "top_front": make_top_front(), "top_back": make_top_back(), "bottom": make_bottom(),
         "plate": make_plate(), "front_panel": make_front_panel(), "back_panel": make_back_panel(),
-        "reader_cradle": make_reader_cradle(),
     }
     loose = {"button_cap": cap, "knob": knob, "foot": foot}
     placed = {f"cap{i}": c for i, c in enumerate(placed_caps(cap))}
@@ -593,7 +604,7 @@ def check(parts, placed, bought):
         assert abs(n - round(n)) < 1e-6, f"{name} is not a whole number of lines/layers"
 
     # Slot and cartridge.
-    slot_top = (SLOT_TF * sl.make_slot()).bounding_box().max.Z
+    slot_top = bought["slot"].bounding_box().max.Z
     cb = (bought["cartridge_front"] + bought["cartridge_back"]).bounding_box()
     print(f"slot top at z {slot_top:.2f} (box top {H}), base on risers at z {SLOT_BASE_Z:.1f} "
           f"({SLOT_BASE_Z - PT:.1f} tall); slot y {SLOT_FRONT_Y:.2f} to {SLOT_BACK_Y:.2f}")
@@ -628,8 +639,15 @@ def check(parts, placed, bought):
           f"button board {BUTTON_BOARD_Y - FP_BACK:.1f}-{BUTTON_BOARD_Y + p.BUTTON_BOARD_T - FP_BACK:.1f} behind it")
     print(f"Pi board at z {PI_ZB:.1f}, x {p.PI_X0:.1f}-{PI_X1:.1f}, y {PI_Y0:.2f}-{PI_Y1:.2f}; "
           f"ports {p.PI_PORT_OVERHANG - p.PANEL_THICK:+.2f} from the back panel face")
-    print(f"reader: y {READER_Y0:.2f}-{READER_Y1:.2f} ({p.READER_GAP} behind the slot), z "
-          f"{p.READER_BOTTOM_Z:.1f}-{p.READER_BOTTOM_Z + p.READER_H:.1f} (top inside {TOP_IN:.2f})")
+    ox0, ox1, oy0, oy1 = header_opening()
+    print(f"slot board underside z {SPCB_UNDER_Z:.2f}; dupont plugs reach z {DUPONT_Z0:.2f}, wires "
+          f"{WIRE_Z0:.2f} (plate top {PT:.1f}, floor {p.BOTTOM_SKIN:.1f}); plate opening "
+          f"x {ox0:.1f}-{ox1:.1f}, y {oy0:.1f}-{oy1:.1f}")
+    assert DUPONT_Z0 < PT, "plugs clear the plate anyway: the opening isn't needed"
+    assert WIRE_Z0 > p.BOTTOM_SKIN + 5, "no room under the plugs for the wires to bend"
+    for x, y in riser_positions():
+        gap = max(ox0 - x, x - ox1, oy0 - y, y - oy1) - p.RISER_OD / 2
+        assert gap > 2, f"header opening runs into the riser at ({x:.1f}, {y:.1f})"
     print(f"front panel: {len(perforation_points())} intake holes")
 
     # Every pair of parts must not overlap (touching faces are fine).
@@ -638,7 +656,12 @@ def check(parts, placed, bought):
     items.update({f"[{k}]": v for k, v in bought.items()})
     allowed = {frozenset(x) for x in (("[slot]", "[plungers]"), ("[slot]", "[cartridge_front]"),
                                       ("[slot]", "[cartridge_back]"), ("[plungers]", "[cartridge_back]"),
-                                      ("[cartridge_front]", "[cartridge_back]"), ("[pi]", "[pi_plugs]"))}
+                                      ("[cartridge_front]", "[cartridge_back]"), ("[pi]", "[pi_plugs]"),
+                                      # pins are soldered through the slot board and touch the pads
+                                      ("[pogo_pins]", "[slot_board]"), ("[pogo_pins]", "[cartridge_pcb]"),
+                                      # the cartridge board sits in its halves' grooves (checked in cartridge_pcb.py)
+                                      ("[cartridge_pcb]", "[cartridge_front]"), ("[cartridge_pcb]", "[cartridge_back]"),
+                                      ("[slot_board]", "[dupont]"))}
     bad = []
     for (na, a), (nb, b) in combinations(items.items(), 2):
         if frozenset((na, nb)) in allowed:
@@ -655,7 +678,7 @@ def check(parts, placed, bought):
 def export_all(parts, loose, placed, bought):
     OUT.mkdir(exist_ok=True)
     colours = {"top_front": "mint", "top_back": "mint", "bottom": "tan", "plate": "lime",
-               "front_panel": "white", "back_panel": "white", "reader_cradle": "grey",
+               "front_panel": "white", "back_panel": "white",
                "button_cap": "white", "knob": "orange", "foot": "black"}
     for name, part in {**parts, **loose}.items():
         export_step(part, str(OUT / f"box_{name}.step"))
@@ -683,7 +706,7 @@ def export_all(parts, loose, placed, bought):
         asm.append(c)
     for name, part in bought.items():
         c = Compound([part]) if not isinstance(part, Compound) else part
-        c.color = Color(COLORS["green" if name.startswith("pi") else "board" if name in ("lcd", "reader", "button_board")
+        c.color = Color(COLORS["green" if name.startswith("pi") else "board" if name in ("lcd", "button_board", "slot_board", "cartridge_pcb")
                               else "white" if name == "slot" else "grey"])
         c.label = name
         asm.append(c)
@@ -695,7 +718,7 @@ def export_all(parts, loose, placed, bought):
     # splits, not box intersections: intersecting the bottom shell with a box
     # hung OpenCascade.
     cuts = {
-        "x0": ((0.05, 0, 0), (1, 0, 0)),                          # keep x < 0: slot, reader
+        "x0": ((0.05, 0, 0), (1, 0, 0)),                          # keep x < 0: slot, J1 header
         "pi": ((PI_CX, 0, 0), (1, 0, 0)),                         # keep x < Pi centre
         "screw": ((0, p.SHELL_SCREW_Y[2] + 0.05, 0), (0, 1, 0)),  # keep y < a screw
         "slot": ((0, p.SLOT_CENTER_Y + 0.05, 0), (0, -1, 0)),     # keep y > slot centre

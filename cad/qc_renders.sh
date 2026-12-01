@@ -48,9 +48,10 @@ GREY="#9aa0a6"; GREEN="#2f7d4f"; BLUE="#3a6fb0"; CART="#5a5048"
 SHELL=($O/box_top_front.stl@$MINT $O/box_top_back.stl@$MINT $O/box_bottom.stl@$TAN $O/box_plate.stl@$LIME
        $O/box_front_panel.stl@$WHITE $O/box_back_panel.stl@$WHITE $O/box_caps.stl@$WHITE
        $O/box_knob_placed.stl@$ORANGE $O/box_feet.stl@$BLACK)
-INSIDE=($O/box_bought_slot.stl@$WHITE $O/box_bought_cartridge_front.stl@$CART $O/box_bought_cartridge_back.stl@$CART)
-GUTS=($O/box_bought_pi.stl@$GREEN $O/box_bought_pi_plugs.stl@$GREY $O/box_bought_reader.stl@$BLUE
-      $O/box_reader_cradle.stl@$GREY $O/box_bought_lcd.stl@$BLUE $O/box_bought_button_board.stl@$GREEN
+INSIDE=($O/box_bought_slot.stl@$WHITE $O/box_bought_cartridge_front.stl@$CART $O/box_bought_cartridge_back.stl@$CART
+        $O/box_bought_cartridge_pcb.stl@$GREEN)
+GUTS=($O/box_bought_pi.stl@$GREEN $O/box_bought_pi_plugs.stl@$GREY $O/box_bought_slot_board.stl@$GREEN
+      $O/box_bought_pogo_pins.stl@$GREY $O/box_bought_slot_screws.stl@$GREY $O/box_bought_dupont.stl@$BLACK $O/box_bought_lcd.stl@$BLUE $O/box_bought_button_board.stl@$GREEN
       $O/box_bought_encoder.stl@$GREY $O/box_bought_dc_jack.stl@$GREY $O/box_bought_av_jack.stl@$GREY
       $O/box_bought_hdmi.stl@$GREY $O/box_bought_toggle.stl@$GREY $O/box_bought_plungers.stl@$GREY)
 
@@ -61,7 +62,7 @@ r box_exploded --zup $O/box_top_front.stl:0,0,60@$MINT $O/box_top_back.stl:0,0,6
   $O/box_bottom.stl:0,0,-40@$TAN $O/box_plate.stl@$LIME $O/box_front_panel.stl:0,-50,0@$WHITE \
   $O/box_back_panel.stl:0,50,0@$WHITE $O/box_caps.stl:0,-70,0@$WHITE $O/box_knob_placed.stl:0,-80,0@$ORANGE \
   $O/box_feet.stl:0,0,-60@$BLACK $INSIDE
-for part in top_front top_back bottom plate front_panel back_panel reader_cradle; do
+for part in top_front top_back bottom plate front_panel back_panel; do
   r part_$part --zup $O/box_$part.stl
 done
 r part_button_cap $O/box_button_cap.stl
@@ -71,9 +72,10 @@ r part_foot $O/box_foot.stl
 # Sections: box_section_<cut>_*.stl, coloured by part. sec CUT NAME render-args...
 colour() {
   case $1 in
+    *slot_board*|*cartridge_pcb*) echo $GREEN;; *dupont*) echo $BLACK;; *pogo*|*screws*) echo $GREY;;
     *top_*) echo $MINT;; *bottom*) echo $TAN;; *plate*) echo $LIME;; *panel*|*caps*|*slot*) echo $WHITE;;
     *knob*) echo $ORANGE;; *feet*) echo $BLACK;; *cartridge*) echo $CART;; *pi*) echo $GREEN;;
-    *reader*|*lcd*) echo $BLUE;; *) echo $GREY;;
+    *lcd*) echo $BLUE;; *) echo $GREY;;
   esac
 }
 sec() {
@@ -81,9 +83,16 @@ sec() {
   local files=(); for f in $O/box_section_${cut}_*.stl; do files+=("$f@$(colour $f)"); done
   r $name --zup $files "$@"
 }
-sec x0 box_section_x0 --focus 0,-20,40,110 --view side          # slot, cartridge, reader
+sec x0 box_section_x0 --focus 0,-20,40,110 --view side          # slot, cartridge, J1 header
+sec x0 box_section_header --focus 0,-24,36,40 --view side       # slot board, dupont plug, plate opening
 sec x0 box_section_front --focus 0,-62,40,40 --view side        # front panel, caps, button board
 sec pi box_section_pi --focus 88,30,40,120 --view side          # Pi under the top curl
 sec screw box_section_screw --focus 105,12,30,40 --view back    # column + plate + tab
 sec slot box_section_slot --focus 0,-30,45,150 --view front     # across the slot
 sec slot box_section_slot_right --focus 85,-30,38,80 --view front
+
+# --- Panel test pieces (print orientation, face-down) ---
+for t in front_left front_right back ladder; do
+  r panel_test_$t $O/panel_test_$t.stl
+done
+r box_plate_header --zup $O/box_plate.stl@$LIME $O/box_bought_dupont.stl@$BLACK $O/box_bought_slot_board.stl@$GREEN --focus 8,-24,32,60 --view top
