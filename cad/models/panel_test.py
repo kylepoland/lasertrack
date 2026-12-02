@@ -12,6 +12,14 @@ engage the same way:
                AV jack, DC jack, the Pi's Ethernet/USB cutout.
   ladder       Each round hole at nominal and +/-0.2, +/-0.4 mm, and the HDMI
                cutout at four sizes. Sizes are engraved on the back (top) face.
+  screen       Four screen mounts, each a window and four posts as on the real
+               panel. A, B, C assume screw holes of 2.2, 2.6 and 3.0 mm (the
+               hole edge is 1.5 mm from the board edges, measured, so the hole
+               size moves the centres). D is B with the board turned round
+               (header pins on the other side). Labels and a PINS mark are on
+               the back face. Screw the screen onto the one that lines up.
+               3 mm thick like the panel, so the M2.5 x 6 screws get the same
+               depth as in the box.
 
 The slices are cut from box.py's own panels, so they can't drift from them.
 Pick the ladder hole that fits each part, set that size in params.py, and the
@@ -44,6 +52,9 @@ HDMI_STEPS = (0.0, 0.4, 0.8, 1.2)
 FRONT_LEFT = (-114.0, -38.0, 22.0, 66.0)
 FRONT_RIGHT = (38.0, 112.0, 22.0, 66.0)
 BACK = (-52.0, 120.0, 36.0, 63.0)
+
+SCREEN_VARIANTS = (("A", 2.2, -1), ("B", 2.6, -1), ("C", 3.0, -1), ("D", 2.6, 1))
+SCREEN_MARGIN = 7.0          # plate beyond the board on every side
 
 LADDER_ROWS = (
     ("DC", p.DC_JACK_HOLE),
@@ -114,6 +125,37 @@ def make_ladder():
     return plate, holes, pitch_x
 
 
+def make_screen_mount(name, hole_dia, pins):
+    """One mount in print orientation: face down, posts up, centred on the glass."""
+    bw, bh = p.LCD_BOARD
+    m = SCREEN_MARGIN
+    bxc = bx.lcd_board_x(p.LCD_X, pins)
+    cz = p.CONTROL_Z
+    plate = bx.box(bxc - bw / 2 - m, bxc + bw / 2 + m, bx.FP_FRONT, bx.FP_BACK, cz - bh / 2 - m, cz + bh / 2 + m)
+    plate = bx.add_lcd(plate, bx.FP_BACK, hole_dia, p.LCD_X, pins)
+    part = Rot(90, 0, 0) * plate               # face down; X unchanged, box +Z -> print -Y
+    part = Pos(-p.LCD_X, cz, -bx.FP_FRONT) * part   # glass centre at the origin, face at Z = 0
+    bb = part.bounding_box()
+    assert abs(bb.min.Z) < 1e-6
+    # Labels on the back face: the variant in the margin below the board (box -Z = print +Y)...
+    part -= label(f"{name} {hole_dia:.1f}", bb.center().X, bb.max.Y - m / 2)
+    # ...and PINS in the margin on the pins side, turned to run along it.
+    edge = bxc - p.LCD_X + pins * (bw / 2 + m / 2)
+    part -= Pos(edge, 0, T - LABEL_DEPTH) * Rot(0, 0, 90) * extrude(cart.make_text("PINS", LABEL_SIZE), LABEL_DEPTH + 0.01)
+    return part
+
+
+def make_screen_fixture():
+    mounts = [make_screen_mount(*v) for v in SCREEN_VARIANTS]
+    w = max(m.bounding_box().size.X for m in mounts) + 3.0
+    h = max(m.bounding_box().size.Y for m in mounts) + 3.0
+    placed = []
+    for i, m in enumerate(mounts):
+        c = m.bounding_box().center()
+        placed.append(Pos((i % 2 - 0.5) * w - c.X, (0.5 - i // 2) * h - c.Y, 0) * m)
+    return placed
+
+
 def check(pieces, holes, pitch_x):
     for name, part in pieces.items():
         bb = part.bounding_box()
@@ -143,6 +185,13 @@ def check(pieces, holes, pitch_x):
         x0, x1, z0, z1 = box_
         assert x0 + 5 < x < x1 - 5 or what == "Pi ports" and x0 < x <= x1, f"{what} not in its slice"
         assert z0 + 3 < z < z1 - 3, f"{what} too close to the slice edge"
+    for name, d, pins in SCREEN_VARIANTS:
+        wall = bx.lcd_post_wall(d)
+        posts = bx.lcd_posts(d, p.LCD_X, pins)
+        span = (max(x for x, _ in posts) - min(x for x, _ in posts), max(z for _, z in posts) - min(z for _, z in posts))
+        print(f"screen {name}: hole {d} -> screws on {span[0]:.1f} x {span[1]:.1f}, pins {'-X' if pins < 0 else '+X'}, "
+              f"post wall beside the glass {wall:.2f}")
+        assert wall >= 0.6, f"screen {name}: post too thin"
     lcd_r = bx.lcd_posts()
     assert all(FRONT_LEFT[0] + 3 < x < FRONT_LEFT[1] - 3 and FRONT_LEFT[2] + 3 < z < FRONT_LEFT[3] - 3
                for x, z in lcd_r), "screen posts cut by the slice"
@@ -159,6 +208,9 @@ if __name__ == "__main__":
         "back": back_print(slice_panel(back, *BACK)),
         "ladder": Pos(0, 0, 0) * ladder,
     }
+    from build123d import Compound
+    mounts = make_screen_fixture()
+    pieces["screen"] = Compound(mounts)
     bb = pieces["ladder"].bounding_box()
     pieces["ladder"] = Pos(-bb.center().X, -bb.center().Y, 0) * pieces["ladder"]
     check(pieces, holes, pitch_x)

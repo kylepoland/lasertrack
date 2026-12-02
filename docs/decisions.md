@@ -1275,3 +1275,24 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
   cutout at four sizes. All 3 mm thick and printed face-down like the panels,
   so bushings and nuts engage as they will in the box. The winning sizes go
   into `params.py`; the panels follow on the next build.
+
+## 2026-12-01 — Panel hole sizes from the ladder; screen measured
+
+- **Hole sizes from Kyle's ladder test fit:** DC jack 7.8 (was 8.0), AV
+  jack 8.0 (was 6.2; it fit the 8.0 hole on the DC row), encoder 7.0 (was
+  7.4), toggle 6.0 (was 6.2). HDMI and LED not reported yet. The IR
+  receiver isn't round, so its 6.0 hole is a placeholder until it's measured.
+- **Screen measured:** board 43.6 x 32 (not the 43.7 x 41.8 assumed from the
+  Adafruit page), each screw hole's edge 1.5 mm in from both board edges,
+  glass 5 mm from the pins edge and 8 mm from the other. The window stays
+  centred on the glass at the same place on the panel; the board sits 1.5 mm
+  off it, away from the pins. Pins on the left seen from the front (assumed:
+  that's how Kyle described it looking at the glass).
+- **Screen posts are cut flat 0.2 mm short of the glass**, since the glass is
+  only 5 mm from the board edge and the holes sit in that strip.
+- **Screen fixture** (`panel_test.py`, `panel_test_screen`): the hole diameter
+  isn't measured, and it moves the hole centres, so four mounts try 2.2, 2.6
+  and 3.0 mm holes, and 2.6 with the board turned round. Full 3 mm thickness
+  rather than a thin plate (Kyle offered either), so the M2.5 x 6 screws get
+  the same depth as in the panel. The winner sets `LCD_HOLE_DIA` and, for D,
+  `LCD_PINS_X`.

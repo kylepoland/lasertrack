@@ -297,12 +297,21 @@ HEADER_OPENING_Y = 5.0      # in Y beyond the plug faces: room for the wires
 # swapped in by editing values here.
 CONTROL_Z = 44.0            # centre line of the screen, buttons, IR and knob
 
-# Screen: Adafruit 1.54" 240x240 IPS, ST7789 (product 3787). NOMINAL from the
-# product page: board ~43.7 x 41.8, M2.5 holes on 36.8 x 35.6, active area
-# 27.7 square. Measure when it arrives.
-LCD_X = -88.0
-LCD_BOARD = (43.7, 41.8)
-LCD_HOLES = (36.8, 35.6)
+# Screen: 1.54" 240x240 ST7789 module. Board and glass position MEASURED by
+# Kyle 2026-12-01; the hole diameter and glass height are not measured yet
+# (panel_test.py's screen fixture tries three hole sizes).
+# Seen from the front (glass side), the header pins are on the LEFT (-X).
+LCD_X = -88.0               # centre of the glass and the window
+LCD_BOARD = (43.6, 32.0)    # MEASURED: X (pins edge to far edge), Z
+LCD_HOLE_EDGE = 1.5         # MEASURED: board edge to the hole's edge, both ways, all four
+LCD_HOLE_DIA = 2.6          # NOT MEASURED: sets where the hole centres are
+LCD_HOLE_INSET = LCD_HOLE_EDGE + LCD_HOLE_DIA / 2
+LCD_HOLES = (LCD_BOARD[0] - 2 * LCD_HOLE_INSET, LCD_BOARD[1] - 2 * LCD_HOLE_INSET)
+LCD_GLASS_PIN_SIDE = 5.0    # MEASURED: board edge on the pins side to the glass
+LCD_GLASS_FAR_SIDE = 8.0    # MEASURED: other edge to the glass
+LCD_GLASS = (LCD_BOARD[0] - LCD_GLASS_PIN_SIDE - LCD_GLASS_FAR_SIDE, 31.0)  # height NOMINAL, assumed centred
+LCD_PINS_X = -1             # pins toward -X
+LCD_BOARD_X = LCD_X - LCD_PINS_X * (LCD_GLASS_FAR_SIDE - LCD_GLASS_PIN_SIDE) / 2   # board centre
 LCD_ACTIVE = 27.7
 LCD_WINDOW_MARGIN = 0.6     # window larger than the active area, per side
 LCD_FACE_HEIGHT = 3.0       # NOMINAL: PCB top to glass face (sets post length)
@@ -321,13 +330,13 @@ BUTTON_BOARD = (-60.0, 60.0, 30.0, 60.0)   # perfboard x0, x1, z0, z1 (cut to si
 BUTTON_BOARD_T = 1.6
 BUTTON_BOARD_HOLE_INSET = 3.0
 IR_X = 48.0                 # TSOP38238 on the button board
-IR_HOLE = 6.0
+IR_HOLE = 6.0               # placeholder: Kyle's receiver isn't round; to be measured
 LED_X, LED_Z = -48.0, 56.0  # 3 mm status LED above Power
 LED_HOLE = 3.2
 
 # Volume: EC11 rotary encoder with push, M7 bushing, 6 mm D shaft.
 ENC_X = 88.0
-ENC_HOLE = 7.4
+ENC_HOLE = 7.0              # TEST-FIT 2026-12-01 (ladder)
 ENC_BODY = (12.5, 12.5, 7.0)   # behind the panel (X, Z, depth)
 ENC_SHAFT_DIA = 6.0
 ENC_SHAFT_FLAT = 4.5        # across the D flat
@@ -349,12 +358,12 @@ PANEL_TEXT_X = -12.0
 
 # --- Back panel parts -----------------------------------------------------
 BACK_ROW_Z = 50.0
-DC_JACK_X, DC_JACK_HOLE = 40.0, 8.0     # 5.5 x 2.1 panel jack; NOMINAL hole, check the jack bought
-AV_JACK_X, AV_JACK_HOLE = 18.0, 6.2     # 3.5 mm 4-pole panel extension to the Pi's AV jack
+DC_JACK_X, DC_JACK_HOLE = 40.0, 7.8     # 5.5 x 2.1 panel jack; TEST-FIT 2026-12-01 (ladder)
+AV_JACK_X, AV_JACK_HOLE = 18.0, 8.0     # 3.5 mm 4-pole panel extension; TEST-FIT 2026-12-01 (8.0 on the DC row)
 HDMI_X = -12.0                          # panel-mount HDMI extension (micro-HDMI to HDMI)
 HDMI_CUTOUT = (16.0, 7.0)               # NOMINAL; check the cable bought
 HDMI_EAR_SPAN = 28.0
-TOGGLE_X, TOGGLE_HOLE = -42.0, 6.2      # mini toggle: HDMI / composite, read at boot
+TOGGLE_X, TOGGLE_HOLE = -42.0, 6.0      # mini toggle: HDMI / composite; TEST-FIT 2026-12-01
 
 # --- Cartridge PCB and slot pogo pins (cartridge_pcb.py, slot_pcb.py) -------
 # Shared with the KiCad board outlines (electronics/tools/boards.py). Design

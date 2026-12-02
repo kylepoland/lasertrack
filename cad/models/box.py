@@ -347,7 +347,8 @@ def front_keepouts():
     i = p.BUTTON_BOARD_HOLE_INSET
     circles += [(x, z, 3.0 + 1.0) for x in (b[0] + i, b[1] - i) for z in (b[2] + i, b[3] - i)]
     lw, lh = p.LCD_BOARD
-    rects = [(p.LCD_X - lw / 2 - k, p.LCD_X + lw / 2 + k, p.CONTROL_Z - lh / 2 - k, p.CONTROL_Z + lh / 2 + k)]
+    bx = lcd_board_x()
+    rects = [(bx - lw / 2 - k, bx + lw / 2 + k, p.CONTROL_Z - lh / 2 - k, p.CONTROL_Z + lh / 2 + k)]
     tb = panel_text().bounding_box()
     rects.append((tb.min.X - k, tb.max.X + k, tb.min.Y - k, tb.max.Y + k))
     for sx in (-1, 1):
@@ -397,9 +398,40 @@ def panel_text():
     return Pos(p.PANEL_TEXT_X, p.PANEL_TEXT_Z) * cart.make_text(p.PANEL_TEXT, p.BRAND_TEXT_SIZE, p.BRAND_LETTER_GAP)
 
 
-def lcd_posts():
-    hx, hz = p.LCD_HOLES[0] / 2, p.LCD_HOLES[1] / 2
-    return [(p.LCD_X + sx * hx, p.CONTROL_Z + sz * hz) for sx in (-1, 1) for sz in (-1, 1)]
+def lcd_board_x(x=p.LCD_X, pins=p.LCD_PINS_X):
+    """Board centre for a glass (window) centred at x, header pins toward `pins`."""
+    return x - pins * (p.LCD_GLASS_FAR_SIDE - p.LCD_GLASS_PIN_SIDE) / 2
+
+
+def lcd_posts(hole_dia=p.LCD_HOLE_DIA, x=p.LCD_X, pins=p.LCD_PINS_X):
+    """Screw positions: each hole's edge LCD_HOLE_EDGE in from both board edges."""
+    inset = p.LCD_HOLE_EDGE + hole_dia / 2
+    hx, hz = p.LCD_BOARD[0] / 2 - inset, p.LCD_BOARD[1] / 2 - inset
+    bx = lcd_board_x(x, pins)
+    return [(bx + sx * hx, p.CONTROL_Z + sz * hz) for sx in (-1, 1) for sz in (-1, 1)]
+
+
+def add_lcd(panel, y_back, hole_dia=p.LCD_HOLE_DIA, x=p.LCD_X, pins=p.LCD_PINS_X):
+    """Screen window through the panel and four posts behind it. The posts are
+    cut flat FIT_CLEARANCE short of the glass, which sits between them."""
+    cz = p.CONTROL_Z
+    a = p.LCD_ACTIVE / 2 + p.LCD_WINDOW_MARGIN
+    panel -= box(x - a, x + a, y_back - 20, y_back + 1, cz - a, cz + a)
+    gx0, gx1 = x - p.LCD_GLASS[0] / 2 - FC, x + p.LCD_GLASS[0] / 2 + FC
+    for px, pz in lcd_posts(hole_dia, x, pins):
+        post = ycyl(px, pz, y_back - 0.01, y_back + p.LCD_FACE_HEIGHT, LCD_POST_OD)
+        keep = box(px - 10, gx0, y_back - 1, y_back + 10, pz - 10, pz + 10) if px < x else \
+            box(gx1, px + 10, y_back - 1, y_back + 10, pz - 10, pz + 10)
+        panel += post & keep
+        panel -= ycyl(px, pz, y_back + 0.6, y_back + p.LCD_FACE_HEIGHT + 1, p.LCD_PILOT)
+    return panel
+
+
+def lcd_post_wall(hole_dia=p.LCD_HOLE_DIA):
+    """Thinnest wall between a pilot hole and the post's cut flat."""
+    inset = p.LCD_HOLE_EDGE + hole_dia / 2
+    to_glass = min(p.LCD_GLASS_PIN_SIDE, p.LCD_GLASS_FAR_SIDE) - inset - FC
+    return min(to_glass, LCD_POST_OD / 2) - p.LCD_PILOT / 2
 
 
 def button_board_posts():
@@ -414,11 +446,7 @@ LCD_POST_OD = 4.4   # small, so the posts clear the glass between the PCB holes
 def make_front_panel():
     panel = panel_body(FP_FRONT, FP_BACK)
     cz = p.CONTROL_Z
-    a = p.LCD_ACTIVE / 2 + p.LCD_WINDOW_MARGIN
-    panel -= box(p.LCD_X - a, p.LCD_X + a, FP_FRONT - 1, FP_BACK + 1, cz - a, cz + a)
-    for x, z in lcd_posts():
-        panel += ycyl(x, z, FP_BACK - 0.01, FP_BACK + p.LCD_FACE_HEIGHT, LCD_POST_OD)
-        panel -= ycyl(x, z, FP_BACK + 0.6, FP_BACK + p.LCD_FACE_HEIGHT + 1, p.LCD_PILOT)
+    panel = add_lcd(panel, FP_BACK)
     for x in p.BUTTON_X:
         panel -= ycyl(x, cz, FP_FRONT - 1, FP_BACK + 1, p.CAP_DIA + 2 * FC)
     for x, z in button_board_posts():
@@ -538,9 +566,11 @@ def bought_parts():
 
     cz = p.CONTROL_Z
     lw, lh = p.LCD_BOARD
-    lcd = [box(p.LCD_X - lw / 2, p.LCD_X + lw / 2, FP_BACK + p.LCD_FACE_HEIGHT, FP_BACK + p.LCD_FACE_HEIGHT + 1.6,
+    bx = lcd_board_x()
+    gw, gh = p.LCD_GLASS
+    lcd = [box(bx - lw / 2, bx + lw / 2, FP_BACK + p.LCD_FACE_HEIGHT, FP_BACK + p.LCD_FACE_HEIGHT + 1.6,
                cz - lh / 2, cz + lh / 2),
-           box(p.LCD_X - 16, p.LCD_X + 16, FP_BACK + 0.01, FP_BACK + p.LCD_FACE_HEIGHT, cz - 15.5, cz + 15.5)]
+           box(p.LCD_X - gw / 2, p.LCD_X + gw / 2, FP_BACK + 0.01, FP_BACK + p.LCD_FACE_HEIGHT, cz - gh / 2, cz + gh / 2)]
     out["lcd"] = Compound(lcd)
 
     b = p.BUTTON_BOARD
@@ -649,6 +679,10 @@ def check(parts, placed, bought):
         gap = max(ox0 - x, x - ox1, oy0 - y, y - oy1) - p.RISER_OD / 2
         assert gap > 2, f"header opening runs into the riser at ({x:.1f}, {y:.1f})"
     print(f"front panel: {len(perforation_points())} intake holes")
+    print(f"screen: board {p.LCD_BOARD[0]} x {p.LCD_BOARD[1]} centred x {lcd_board_x():.1f}, glass/window x "
+          f"{p.LCD_X}; screws on {p.LCD_HOLES[0]:.1f} x {p.LCD_HOLES[1]:.1f} (hole {p.LCD_HOLE_DIA} assumed); "
+          f"post wall to the glass flat {lcd_post_wall():.2f}")
+    assert lcd_post_wall() >= 0.6, "screen post too thin beside the glass"
 
     # Every pair of parts must not overlap (touching faces are fine).
     items = dict(parts)

@@ -92,7 +92,8 @@ sec slot box_section_slot --focus 0,-30,45,150 --view front     # across the slo
 sec slot box_section_slot_right --focus 85,-30,38,80 --view front
 
 # --- Panel test pieces (print orientation, face-down) ---
-for t in front_left front_right back ladder; do
+for t in front_left front_right back ladder screen; do
   r panel_test_$t $O/panel_test_$t.stl
 done
 r box_plate_header --zup $O/box_plate.stl@$LIME $O/box_bought_dupont.stl@$BLACK $O/box_bought_slot_board.stl@$GREEN --focus 8,-24,32,60 --view top
+r box_screen_back --zup $O/box_front_panel.stl@$WHITE $O/box_bought_lcd.stl@$BLUE --focus -88,-60,44,70 --view back
