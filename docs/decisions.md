@@ -1296,3 +1296,9 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
   rather than a thin plate (Kyle offered either), so the M2.5 x 6 screws get
   the same depth as in the panel. The winner sets `LCD_HOLE_DIA` and, for D,
   `LCD_PINS_X`.
+- **Screen holes take M2, about 2.2 mm** (same day). An M2.5 screw won't pass;
+  a 5/64" (1.98 mm) drill bit passes and a 3/32" (2.38 mm) doesn't. So
+  `LCD_HOLE_DIA` is 2.2 (screws on 38.4 x 26.8) and the post pilots are
+  1.7 mm for M2 thread-forming into PLA (were 2.2 for M2.5). Screen screws
+  are M2 x 5 or x 6. The fixture's mounts now bracket the drill-bit range:
+  A 2.0, B 2.2, C 2.4, D = B turned round.

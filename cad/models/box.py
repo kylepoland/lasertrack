@@ -680,7 +680,7 @@ def check(parts, placed, bought):
         assert gap > 2, f"header opening runs into the riser at ({x:.1f}, {y:.1f})"
     print(f"front panel: {len(perforation_points())} intake holes")
     print(f"screen: board {p.LCD_BOARD[0]} x {p.LCD_BOARD[1]} centred x {lcd_board_x():.1f}, glass/window x "
-          f"{p.LCD_X}; screws on {p.LCD_HOLES[0]:.1f} x {p.LCD_HOLES[1]:.1f} (hole {p.LCD_HOLE_DIA} assumed); "
+          f"{p.LCD_X}; screws on {p.LCD_HOLES[0]:.1f} x {p.LCD_HOLES[1]:.1f} (holes {p.LCD_HOLE_DIA}, M2); "
           f"post wall to the glass flat {lcd_post_wall():.2f}")
     assert lcd_post_wall() >= 0.6, "screen post too thin beside the glass"
 

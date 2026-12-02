@@ -298,13 +298,13 @@ HEADER_OPENING_Y = 5.0      # in Y beyond the plug faces: room for the wires
 CONTROL_Z = 44.0            # centre line of the screen, buttons, IR and knob
 
 # Screen: 1.54" 240x240 ST7789 module. Board and glass position MEASURED by
-# Kyle 2026-12-01; the hole diameter and glass height are not measured yet
-# (panel_test.py's screen fixture tries three hole sizes).
+# Kyle 2026-12-01. Holes take M2 (an M2.5 screw won't pass). Glass height not
+# measured (assumed centred).
 # Seen from the front (glass side), the header pins are on the LEFT (-X).
 LCD_X = -88.0               # centre of the glass and the window
 LCD_BOARD = (43.6, 32.0)    # MEASURED: X (pins edge to far edge), Z
 LCD_HOLE_EDGE = 1.5         # MEASURED: board edge to the hole's edge, both ways, all four
-LCD_HOLE_DIA = 2.6          # NOT MEASURED: sets where the hole centres are
+LCD_HOLE_DIA = 2.2          # MEASURED 2026-12-01: a 5/64" (1.98) bit passes, 3/32" (2.38) doesn't; sets the hole centres
 LCD_HOLE_INSET = LCD_HOLE_EDGE + LCD_HOLE_DIA / 2
 LCD_HOLES = (LCD_BOARD[0] - 2 * LCD_HOLE_INSET, LCD_BOARD[1] - 2 * LCD_HOLE_INSET)
 LCD_GLASS_PIN_SIDE = 5.0    # MEASURED: board edge on the pins side to the glass
@@ -315,7 +315,7 @@ LCD_BOARD_X = LCD_X - LCD_PINS_X * (LCD_GLASS_FAR_SIDE - LCD_GLASS_PIN_SIDE) / 2
 LCD_ACTIVE = 27.7
 LCD_WINDOW_MARGIN = 0.6     # window larger than the active area, per side
 LCD_FACE_HEIGHT = 3.0       # NOMINAL: PCB top to glass face (sets post length)
-LCD_PILOT = 2.2             # M2.5
+LCD_PILOT = 1.7             # M2 thread-forming into PLA (screen holes take M2)
 
 # Buttons: 12 x 12 mm tactile switches (7.3 mm tall with plunger) soldered to
 # a strip of perfboard behind the panel, pressed through printed caps.

@@ -7,7 +7,7 @@ means editing its block and rebuilding.
 
 | Part | Suggested | Notes | Params |
 |---|---|---|---|
-| Screen | Adafruit 1.54" 240x240 wide-angle TFT, ST7789 (product 3787) | SPI, 3.3 V logic and power. Board ~43.7 x 41.8, M2.5 holes on ~36.8 x 35.6 (sources disagree slightly), display 32 x 31. EYESPI flat-flex connector or pin header | `LCD_*` |
+| Screen | 1.54" 240x240 ST7789 module (Kyle's) | SPI, 3.3 V logic and power. Board 43.6 x 32 measured, M2 holes (~2.2) with their edges 1.5 from the board edges, glass 5 / 8 mm from the pins / far edge | `LCD_*` |
 | Buttons (5) | 12 x 12 x 7.3 mm tactile switches (a pack with caps is fine; the printed caps replace them) | Soldered on a perfboard strip cut to 120 x 30 mm (from a 9 x 15 cm board) | `BUTTON_*`, `TACT_*`, `CAP_*` |
 | Volume knob | EC11 rotary encoder with push switch, 20 mm D shaft, M7 bushing | Nut on the front of the panel; printed knob | `ENC_*`, `KNOB_*` |
 | IR receiver | TSOP38238 (38 kHz) | On the button board, behind a 6 mm hole | `IR_*` |
@@ -21,7 +21,8 @@ means editing its block and rebuilding.
 | Fan | 30 x 30 mm 5 V fan on a Pi 4 heatsink, total under 17 mm above the board | Exhausts up through the top grille | `PI_FAN_STACK` |
 | Shell screws (8) | M3 x 35 pan head, hex socket | Up through the floor, columns and plate into the top tiles | `SHELL_SCREW_*` |
 | Panel and board screws | M3 x 6 low pan head (Kyle has these) | Panels (4), button board (4), slot onto risers needs M3 x 8 (4) | — |
-| Pi and screen screws | M2.5 x 6 (8) | Pi onto the plate standoffs (4), screen onto its posts (4) | `PI_PILOT`, `LCD_PILOT` |
+| Pi screws | M2.5 x 6 (4) | Pi onto the plate standoffs | `PI_PILOT` |
+| Screen screws | M2 x 5 or M2 x 6 (4) | Screen onto its posts (its holes are too small for M2.5) | `LCD_PILOT` |
 | Feet | Printed, glued in | Or stick-on rubber bumpers | `FOOT_*` |
 
 Already owned: Raspberry Pi 4 (2 GB), spring ball plungers, and (2026-11-30) every part above

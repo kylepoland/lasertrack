@@ -13,12 +13,13 @@ engage the same way:
   ladder       Each round hole at nominal and +/-0.2, +/-0.4 mm, and the HDMI
                cutout at four sizes. Sizes are engraved on the back (top) face.
   screen       Four screen mounts, each a window and four posts as on the real
-               panel. A, B, C assume screw holes of 2.2, 2.6 and 3.0 mm (the
+               panel. A, B, C assume screw holes of 2.0, 2.2 and 2.4 mm (the
                hole edge is 1.5 mm from the board edges, measured, so the hole
-               size moves the centres). D is B with the board turned round
+               size moves the centres). Kyle's drill bits put the hole between
+               1.98 and 2.38, so A, B, C are 2.0, 2.2, 2.4. D is B with the board turned round
                (header pins on the other side). Labels and a PINS mark are on
                the back face. Screw the screen onto the one that lines up.
-               3 mm thick like the panel, so the M2.5 x 6 screws get the same
+               3 mm thick like the panel, so the M2 screws get the same
                depth as in the box.
 
 The slices are cut from box.py's own panels, so they can't drift from them.
@@ -53,7 +54,7 @@ FRONT_LEFT = (-114.0, -38.0, 22.0, 66.0)
 FRONT_RIGHT = (38.0, 112.0, 22.0, 66.0)
 BACK = (-52.0, 120.0, 36.0, 63.0)
 
-SCREEN_VARIANTS = (("A", 2.2, -1), ("B", 2.6, -1), ("C", 3.0, -1), ("D", 2.6, 1))
+SCREEN_VARIANTS = (("A", 2.0, -1), ("B", 2.2, -1), ("C", 2.4, -1), ("D", 2.2, 1))
 SCREEN_MARGIN = 7.0          # plate beyond the board on every side
 
 LADDER_ROWS = (
