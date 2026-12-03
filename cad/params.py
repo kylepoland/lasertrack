@@ -304,11 +304,13 @@ CONTROL_Z = 44.0            # centre line of the screen, buttons, IR and knob
 LCD_X = -88.0               # centre of the glass and the window
 LCD_BOARD = (43.6, 32.0)    # MEASURED: X (pins edge to far edge), Z
 LCD_HOLE_EDGE = 1.5         # MEASURED: board edge to the hole's edge, both ways, all four
-LCD_HOLE_DIA = 2.2          # MEASURED 2026-12-01: a 5/64" (1.98) bit passes, 3/32" (2.38) doesn't; sets the hole centres
+LCD_HOLE_DIA = 2.0          # FITTED 2026-12-03: fixture mount A (2.0) lined up; drill bits said 1.98-2.38. Sets the hole centres
 LCD_HOLE_INSET = LCD_HOLE_EDGE + LCD_HOLE_DIA / 2
 LCD_HOLES = (LCD_BOARD[0] - 2 * LCD_HOLE_INSET, LCD_BOARD[1] - 2 * LCD_HOLE_INSET)
 LCD_GLASS_PIN_SIDE = 5.0    # MEASURED: board edge on the pins side to the glass
-LCD_GLASS_FAR_SIDE = 8.0    # MEASURED: other edge to the glass
+LCD_GLASS_FAR_SIDE = 8.0    # MEASURED: other edge to the glass (active screen; sets the window)
+LCD_MODULE_FAR_SIDE = 3.5   # MEASURED 2026-12-03: other edge to the display module, which overhangs
+                            # the active glass on that side; the far posts are cut flat short of it
 LCD_GLASS = (LCD_BOARD[0] - LCD_GLASS_PIN_SIDE - LCD_GLASS_FAR_SIDE, 31.0)  # height NOMINAL, assumed centred
 LCD_PINS_X = -1             # pins toward -X
 LCD_BOARD_X = LCD_X - LCD_PINS_X * (LCD_GLASS_FAR_SIDE - LCD_GLASS_PIN_SIDE) / 2   # board centre

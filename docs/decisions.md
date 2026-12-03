@@ -1317,3 +1317,18 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
   where the front panel sits, so the bar can't reach the plate.
 - `render.py` gained a `bottom` view for Z-up parts, and `qc_renders.sh`
   renders the tabs from below and the standoff notch.
+
+## 2026-12-03: Screen holes 2.0 mm; far-side posts cut for the display module
+
+- **Screen holes are 2.0 mm** (screws on 38.6 x 27.0): mount A of the
+  four-way fixture lined up. The others are dropped; the fixture is now one
+  mount exactly as on the panel.
+- **On the far side (away from the pins) the display module overhangs the
+  active glass**, reaching 3.5 mm from the board edge (Kyle measured;
+  `LCD_MODULE_FAR_SIDE`). The window stays sized to the glass, since the
+  overhang isn't screen. Those two posts are cut flat `FIT_CLEARANCE` short of
+  the module, 0.8 mm from the screw centre, which opens the 1.7 mm pilot on
+  that side: C-shaped posts. The M2 thread still bites on about 286 deg, and
+  the box check asserts at least 240. Kyle chose cutting over any other fix.
+- The screen stand-in in `box.py` now includes the module, so the overlap
+  check guards these posts.

@@ -12,13 +12,10 @@ engage the same way:
                AV jack, DC jack, the Pi's Ethernet/USB cutout.
   ladder       Each round hole at nominal and +/-0.2, +/-0.4 mm, and the HDMI
                cutout at four sizes. Sizes are engraved on the back (top) face.
-  screen       Four screen mounts, each a window and four posts as on the real
-               panel. A, B, C assume screw holes of 2.0, 2.2 and 2.4 mm (the
-               hole edge is 1.5 mm from the board edges, measured, so the hole
-               size moves the centres). Kyle's drill bits put the hole between
-               1.98 and 2.38, so A, B, C are 2.0, 2.2, 2.4. D is B with the board turned round
-               (header pins on the other side). Labels and a PINS mark are on
-               the back face. Screw the screen onto the one that lines up.
+  screen       One screen mount exactly as on the real panel: window and four
+               posts. Mount A (2.0 mm holes) of the earlier four-way fixture
+               lined up; the far-side posts are now cut clear of the display
+               module (C-shaped). Labels and a PINS mark are on the back face.
                3 mm thick like the panel, so the M2 screws get the same
                depth as in the box.
 
@@ -54,7 +51,7 @@ FRONT_LEFT = (-114.0, -38.0, 22.0, 66.0)
 FRONT_RIGHT = (38.0, 112.0, 22.0, 66.0)
 BACK = (-52.0, 120.0, 36.0, 63.0)
 
-SCREEN_VARIANTS = (("A", 2.0, -1), ("B", 2.2, -1), ("C", 2.4, -1), ("D", 2.2, 1))
+SCREEN_VARIANTS = (("A", p.LCD_HOLE_DIA, p.LCD_PINS_X),)   # the panel's own mount, to check before printing it
 SCREEN_MARGIN = 7.0          # plate beyond the board on every side
 
 LADDER_ROWS = (
@@ -187,12 +184,12 @@ def check(pieces, holes, pitch_x):
         assert x0 + 5 < x < x1 - 5 or what == "Pi ports" and x0 < x <= x1, f"{what} not in its slice"
         assert z0 + 3 < z < z1 - 3, f"{what} too close to the slice edge"
     for name, d, pins in SCREEN_VARIANTS:
-        wall = bx.lcd_post_wall(d)
+        (dp, wall, _), (df, _, wrap) = bx.lcd_post_cuts(d, p.LCD_X, pins)
         posts = bx.lcd_posts(d, p.LCD_X, pins)
         span = (max(x for x, _ in posts) - min(x for x, _ in posts), max(z for _, z in posts) - min(z for _, z in posts))
         print(f"screen {name}: hole {d} -> screws on {span[0]:.1f} x {span[1]:.1f}, pins {'-X' if pins < 0 else '+X'}, "
-              f"post wall beside the glass {wall:.2f}")
-        assert wall >= 0.6, f"screen {name}: post too thin"
+              f"post wall beside the glass {wall:.2f}; far posts cut {df:.2f} from the screw (thread keeps {wrap:.0f} deg)")
+        assert wall >= 0.6 and wrap >= 240, f"screen {name}: posts too thin"
     lcd_r = bx.lcd_posts()
     assert all(FRONT_LEFT[0] + 3 < x < FRONT_LEFT[1] - 3 and FRONT_LEFT[2] + 3 < z < FRONT_LEFT[3] - 3
                for x, z in lcd_r), "screen posts cut by the slice"

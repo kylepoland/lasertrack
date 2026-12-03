@@ -7,7 +7,7 @@ means editing its block and rebuilding.
 
 | Part | Suggested | Notes | Params |
 |---|---|---|---|
-| Screen | 1.54" 240x240 ST7789 module (Kyle's) | SPI, 3.3 V logic and power. Board 43.6 x 32 measured, M2 holes (~2.2) with their edges 1.5 from the board edges, glass 5 / 8 mm from the pins / far edge | `LCD_*` |
+| Screen | 1.54" 240x240 ST7789 module (Kyle's) | SPI, 3.3 V logic and power. Board 43.6 x 32 measured, M2 holes (2.0, fitted) with their edges 1.5 from the board edges, glass 5 / 8 mm from the pins / far edge, display module 3.5 mm from the far edge | `LCD_*` |
 | Buttons (5) | 12 x 12 x 7.3 mm tactile switches (a pack with caps is fine; the printed caps replace them) | Soldered on a perfboard strip cut to 120 x 30 mm (from a 9 x 15 cm board) | `BUTTON_*`, `TACT_*`, `CAP_*` |
 | Volume knob | EC11 rotary encoder with push switch, 20 mm D shaft, M7 bushing | Nut on the front of the panel; printed knob | `ENC_*`, `KNOB_*` |
 | IR receiver | TSOP38238 (38 kHz) | On the button board, behind a 6 mm hole | `IR_*` |
