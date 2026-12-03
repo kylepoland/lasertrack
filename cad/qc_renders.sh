@@ -65,6 +65,11 @@ r box_exploded --zup $O/box_top_front.stl:0,0,60@$MINT $O/box_top_back.stl:0,0,6
 for part in top_front top_back bottom plate front_panel back_panel; do
   r part_$part --zup $O/box_$part.stl
 done
+# Top-tile screw tabs from below; the back tile's run to its print face (notched over a Pi standoff).
+r box_tab_back_right --zup $O/box_top_back.stl@$MINT --focus 113,14,35,64 --view bottom
+r box_tab_back_left --zup $O/box_top_back.stl@$MINT --focus -113,14,35,64 --view bottom
+r box_tab_front_right --zup $O/box_top_front.stl@$MINT --focus 113,-45,35,64 --view bottom
+r box_tab_standoff --zup $O/box_top_back.stl@$MINT $O/box_plate.stl@$LIME $O/box_bought_pi.stl@$GREEN --focus 110,-14,38,30 --view front
 r part_button_cap $O/box_button_cap.stl
 r part_knob $O/box_knob.stl
 r part_foot $O/box_foot.stl

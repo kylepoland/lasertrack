@@ -13,8 +13,11 @@ Parts and how they print (all matte PLA, 0.20 mm layers):
                        Print STANDING on the front end face (profile flat on
                        the plate, +Y up). Every curve is then in the layer
                        plane, so the side curls have no overhang. The front
-                       tile's slot notch is open at the top of the print; the
-                       screw tabs have 45 deg undersides. Use a brim.
+                       tile's slot notch is open at the top of the print. Each
+                       side's two screws share one solid tab: on the back tile
+                       it runs down to the plate; on the front tile (whose
+                       print face meets the front panel) it ends in a 45 deg
+                       ramp. Use a brim.
   bottom               Bottom shell. Prints FLOOR-DOWN: the lowest part of the
                        side curl is a 45 deg facet, so the curl never overhangs
                        more than 45 deg. Screw columns rise from the floor;
@@ -199,23 +202,30 @@ PANEL_FACE = offset(INNER, -FC)
 
 # --- Top shell ---------------------------------------------------------------
 
-def tile_tab(sx, y0):
-    """Tab under the top tile's side wall that the shell screw threads into.
-    Its -Y edge is a 45 deg ramp (the tile prints with +Y up)."""
+def tile_tab(sx, ys, y_plate=None):
+    """One solid bar under the top tile's side wall, spanning both shell screws
+    on that side (ys), which thread into it. The tile prints with +Y up, so the
+    bar's -Y end sits on the plate: it runs straight down to y_plate when the
+    print face is free (back tile), else ends in a 45 deg ramp (front tile,
+    whose print face is where the front panel sits)."""
     h = p.TILE_TAB_HALF
     xw, xi = sx * (X_IN + 0.5), sx * TAB_X_IN
-    ramp = abs(xw - xi)
-    pts = [(xw, y0 + h), (xi, y0 + h), (xi, y0 - h), (xw, y0 - h - ramp)]
+    ya, yb = min(ys) - h, max(ys) + h
+    if y_plate is None:
+        pts = [(xw, yb), (xi, yb), (xi, ya), (xw, ya - abs(xw - xi))]
+    else:
+        pts = [(xw, yb), (xi, yb), (xi, y_plate), (xw, y_plate)]
     tab = extrude(Pos(0, 0, PT) * make_face(Polyline(*pts, close=True)), p.TILE_TAB_THICK)
-    return tab - teardrop_z(sx * p.SHELL_SCREW_X, y0, PT - 1, PT + p.TILE_TAB_THICK + 1, p.PILOT_HOLE_DIA)
+    for y in ys:
+        tab -= teardrop_z(sx * p.SHELL_SCREW_X, y, PT - 1, PT + p.TILE_TAB_THICK + 1, p.PILOT_HOLE_DIA)
+    return tab
 
 
-def make_top(y0, y1):
+def make_top(y0, y1, solid_to_plate=False):
     tile = xz_prism(TOP_PROFILE, y0, y1)
+    ys = [y for y in p.SHELL_SCREW_Y if y0 < y < y1]
     for sx in (-1, 1):
-        for sy in p.SHELL_SCREW_Y:
-            if y0 < sy < y1:
-                tile += tile_tab(sx, sy) & box(-HW, HW, y0, y1, PT, H)
+        tile += tile_tab(sx, ys, y0 if solid_to_plate else None) & box(-HW, HW, y0, y1, PT, H)
     return tile
 
 
@@ -238,7 +248,10 @@ def grille_slots():
 
 
 def make_top_back():
-    return make_top(Y_SPLIT + p.TILE_GAP, HD) - grille_slots()
+    tile = make_top(Y_SPLIT + p.TILE_GAP, HD, solid_to_plate=True) - grille_slots()
+    # The right-hand tab runs over a Pi standoff: notch it, teardrop roof up (+Y).
+    d = p.PI_STANDOFF_OD + 2 * FC
+    return tile - union([teardrop_z(x, y, PT - 1, PI_ZB, d) for x, y in pi_holes()])
 
 
 # --- Bottom shell --------------------------------------------------------------

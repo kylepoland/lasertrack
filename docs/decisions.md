@@ -1302,3 +1302,18 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
   1.7 mm for M2 thread-forming into PLA (were 2.2 for M2.5). Screen screws
   are M2 x 5 or x 6. The fixture's mounts now bracket the drill-bit range:
   A 2.0, B 2.2, C 2.4, D = B turned round.
+
+## 2026-12-03: Top-tile screw tabs are solid
+
+- **The back top tile's screw tabs run solid down to its print face** (Kyle,
+  before printing it). The tile prints standing on the split seam, which is
+  inside the box, so nothing sits there. Each side's two tabs are now one bar
+  from the seam to past the back screw, with no 45 deg ramps: fewer
+  overhangs to go wrong for a little more plastic. The right-hand bar runs
+  over the Pi's front-right standoff, so it has a teardrop notch (standoff
+  plus `FIT_CLEARANCE`, 45 deg roof up), still printable without support.
+- **The front top tile's two tabs per side are merged the same way**, but its
+  bar keeps one 45 deg ramp at the front: that tile prints on the front end,
+  where the front panel sits, so the bar can't reach the plate.
+- `render.py` gained a `bottom` view for Z-up parts, and `qc_renders.sh`
+  renders the tabs from below and the standoff notch.
