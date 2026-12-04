@@ -1341,3 +1341,7 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
   leaving 1.0 mm (5 layers) of the 3 mm panel solid at the face, which prints
   face-down. The box check asserts the pilot outruns the screw and the face
   skin stays whole layers.
+- **Screen mount confirmed** (same day): the reprinted `panel_test_screen`
+  (2.0 holes, 2.0 posts, C-shaped far posts, 4.0 pilots, M2 x 5) fitted
+  perfectly. The front panel is built by the same `add_lcd` with the same
+  params, so it carries this mount unchanged.
