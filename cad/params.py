@@ -259,15 +259,16 @@ RISER_OD = 8.0
 SLOT_SCREW_PILOT = PILOT_HOLE_DIA
 
 # Raspberry Pi 4 (Kyle's). NOMINAL from the Pi 4 drawing: 85 x 56 board, M2.5
-# holes 3.5 in from the edges, 58 mm apart along the board. Ethernet/USB end
-# faces the back panel; USB-C/HDMI/AV edge faces the middle (cable room); GPIO
-# edge faces the right side.
+# holes 3.5 in from the edges, 58 mm apart along the board. Component side up
+# with the Ethernet/USB end at the back panel, the USB-C/micro-HDMI/AV edge
+# faces +X (the right wall) and the GPIO edge faces -X (the middle).
 PI_L = 85.0
 PI_W = 56.0
 PI_T = 1.6
 PI_HOLE_INSET = 3.5
 PI_HOLE_SPAN = 58.0
-PI_X0 = 60.5                # board's left (cable) edge; keeps the GPIO plugs under the curl
+PI_X0 = -3.0                # board's GPIO edge; the port edge (x0 + 56) stays clear of the slot's
+                            # back-right riser (x 54.4) and leaves room for the plugs to the wall
 PI_STANDOFF = 8.0           # plate top to board underside
 PI_STANDOFF_OD = 6.0
 PI_PILOT = 2.2              # M2.5 thread-forming into PLA
@@ -276,7 +277,10 @@ PI_PORT_HEIGHT = 16.0       # USB stack above the board
 PI_PORT_DEPTH = 21.0        # Ethernet jack length along the board
 PI_FAN_STACK = 17.0         # heatsink + 30 mm fan above the board (envelope)
 PI_GPIO_STACK = 22.5        # header + Dupont housings above the board
-PI_PLUG = (20.0, 12.0, 9.0) # envelope of a cable plug on the cable edge (X, Y, Z)
+PI_PLUG = (12.0, 9.0)       # plug envelope across (Y) and up (Z), centred on each port
+PI_PLUGS = ((11.2, 20.0),   # USB-C: right-angle plug, needs 20 (Kyle)
+            (54.0, 40.0))   # AV: straight plug, needs 40 (Kyle). (Y from the board's front end, room in X)
+                            # The micro-HDMI ports are unused (HDMI dropped 2026-12-03).
 
 # Top grille over the Pi's fan: slots along Y.
 GRILLE_SLOT_W = 2.5
@@ -295,7 +299,7 @@ HEADER_OPENING_Y = 5.0      # in Y beyond the plug faces: room for the wires
 # --- Front panel parts ----------------------------------------------------
 # Every part is a parameter block so a different screen or button can be
 # swapped in by editing values here.
-CONTROL_Z = 44.0            # centre line of the screen, buttons, IR and knob
+CONTROL_Z = 44.0            # centre line of the screen, buttons, toggle and knob
 
 # Screen: 1.54" 240x240 ST7789 module. Board and glass position MEASURED by
 # Kyle 2026-12-01. Holes take M2 (an M2.5 screw won't pass). Glass height not
@@ -332,13 +336,21 @@ CAP_FLANGE_DIA = 13.0       # behind the panel; keeps the cap in
 CAP_FLANGE = 6 * LAYER_HEIGHT   # 1.2
 TACT_SIZE = 12.0
 TACT_HEIGHT = 7.3           # board to plunger top
-BUTTON_BOARD = (-60.0, 60.0, 30.0, 60.0)   # perfboard x0, x1, z0, z1 (cut to size)
+BUTTON_BOARD = (-60.0, 40.0, 30.0, 60.0)   # perfboard x0, x1, z0, z1 (cut to size; ends short of the toggle)
 BUTTON_BOARD_T = 1.6
 BUTTON_BOARD_HOLE_INSET = 3.0
-IR_X = 48.0                 # TSOP38238 on the button board
-IR_HOLE = 6.0               # placeholder: Kyle's receiver isn't round; to be measured
-LED_X, LED_Z = -48.0, 56.0  # 3 mm status LED above Power
-LED_HOLE = 3.2
+# IR receiver: on the button board, its lens (4 x 6 MEASURED) pressed against
+# the back of the panel behind one perforation hole, so it doesn't show. IR_X,
+# IR_Z must be a perforation point (box.py asserts it). No status LED (dropped
+# 2026-12-03; the screen shows a boot spinner instead).
+IR_X, IR_Z = 35.8, 48.73    # between Ch down and the toggle: one of only two perforations
+                            # whose receiver body lands on the board clear of switches and posts
+IR_BODY = (6.0, 7.0)        # NOMINAL: receiver body behind the lens (X, Z)
+# Mode toggle (cartridge / TV), where the IR used to be, beside the knob.
+TOGGLE_X = 48.0
+TOGGLE_HOLE = 6.0           # TEST-FIT 2026-12-01 (ladder)
+TOGGLE_NUT = 11.5           # NOMINAL: M6 nut across corners (perforation keep-out)
+TOGGLE_BODY = (8.0, 13.0, 20.0)   # NOMINAL MTS-102: X, Z (lever moves up/down), depth incl. lugs
 
 # Volume: EC11 rotary encoder with push, M7 bushing, 6 mm D shaft.
 ENC_X = 88.0
@@ -364,12 +376,9 @@ PANEL_TEXT_X = -12.0
 
 # --- Back panel parts -----------------------------------------------------
 BACK_ROW_Z = 50.0
-DC_JACK_X, DC_JACK_HOLE = 40.0, 7.8     # 5.5 x 2.1 panel jack; TEST-FIT 2026-12-01 (ladder)
-AV_JACK_X, AV_JACK_HOLE = 18.0, 8.0     # 3.5 mm 4-pole panel extension; TEST-FIT 2026-12-01 (8.0 on the DC row)
-HDMI_X = -12.0                          # panel-mount HDMI extension (micro-HDMI to HDMI)
-HDMI_CUTOUT = (16.0, 7.0)               # NOMINAL; check the cable bought
-HDMI_EAR_SPAN = 28.0
-TOGGLE_X, TOGGLE_HOLE = -42.0, 6.0      # mini toggle: HDMI / composite; TEST-FIT 2026-12-01
+# Right of the Pi's port window, behind which the AV plug runs to the wall.
+DC_JACK_X, DC_JACK_HOLE = 75.0, 7.8     # 5.5 x 2.1 panel jack; TEST-FIT 2026-12-01 (ladder)
+AV_JACK_X, AV_JACK_HOLE = 95.0, 8.0     # 3.5 mm 4-pole panel extension; TEST-FIT 2026-12-01 (8.0 on the DC row)
 
 # --- Cartridge PCB and slot pogo pins (cartridge_pcb.py, slot_pcb.py) -------
 # Shared with the KiCad board outlines (electronics/tools/boards.py). Design

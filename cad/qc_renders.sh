@@ -53,7 +53,7 @@ INSIDE=($O/box_bought_slot.stl@$WHITE $O/box_bought_cartridge_front.stl@$CART $O
 GUTS=($O/box_bought_pi.stl@$GREEN $O/box_bought_pi_plugs.stl@$GREY $O/box_bought_slot_board.stl@$GREEN
       $O/box_bought_pogo_pins.stl@$GREY $O/box_bought_slot_screws.stl@$GREY $O/box_bought_dupont.stl@$BLACK $O/box_bought_lcd.stl@$BLUE $O/box_bought_button_board.stl@$GREEN
       $O/box_bought_encoder.stl@$GREY $O/box_bought_dc_jack.stl@$GREY $O/box_bought_av_jack.stl@$GREY
-      $O/box_bought_hdmi.stl@$GREY $O/box_bought_toggle.stl@$GREY $O/box_bought_plungers.stl@$GREY)
+      $O/box_bought_toggle.stl@$GREY $O/box_bought_plungers.stl@$GREY)
 
 r box --zup $SHELL $INSIDE
 r box_open --zup $O/box_bottom.stl@$TAN $O/box_plate.stl@$LIME $O/box_front_panel.stl@$WHITE \
@@ -65,11 +65,10 @@ r box_exploded --zup $O/box_top_front.stl:0,0,60@$MINT $O/box_top_back.stl:0,0,6
 for part in top_front top_back bottom plate front_panel back_panel; do
   r part_$part --zup $O/box_$part.stl
 done
-# Top-tile screw tabs from below; the back tile's run to its print face (notched over a Pi standoff).
+# Top-tile screw tabs from below; the back tile's run to its print face.
 r box_tab_back_right --zup $O/box_top_back.stl@$MINT --focus 113,14,35,64 --view bottom
 r box_tab_back_left --zup $O/box_top_back.stl@$MINT --focus -113,14,35,64 --view bottom
 r box_tab_front_right --zup $O/box_top_front.stl@$MINT --focus 113,-45,35,64 --view bottom
-r box_tab_standoff --zup $O/box_top_back.stl@$MINT $O/box_plate.stl@$LIME $O/box_bought_pi.stl@$GREEN --focus 110,-14,38,30 --view front
 r part_button_cap $O/box_button_cap.stl
 r part_knob $O/box_knob.stl
 r part_foot $O/box_foot.stl

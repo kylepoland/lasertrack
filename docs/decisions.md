@@ -1345,3 +1345,37 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
   (2.0 holes, 2.0 posts, C-shaped far posts, 4.0 pilots, M2 x 5) fitted
   perfectly. The front panel is built by the same `add_lcd` with the same
   params, so it carries this mount unchanged.
+
+## 2026-12-03: Pi turned round and moved central; front panel controls reshuffled
+
+- **The Pi was modelled mirrored.** With the Ethernet/USB end at the back
+  panel and the component side up, the USB-C/micro-HDMI/AV edge faces +X;
+  the model had it facing the middle, which only an upside-down board does
+  (Kyle spotted it on the printed parts). Fixed: GPIO edge at -X, ports +X.
+- **Pi moved to x -3..53** (was 60.5..116.5). Kyle's plugs need room beside
+  that edge: 20 mm for the right-angle USB-C, 40 mm for the straight AV plug
+  (`PI_PLUGS`). Moving just enough for 40 mm (x 25..81) would sit the board
+  0.6 mm over the slot's back-right riser (x 54.4..62.4, reaching y -14.4
+  against the board's front edge at -15), so the Pi goes left of it: 1.4 mm
+  clear of the riser, 69 mm to the wall. The grille follows the fan, so the
+  printed back top tile's vents are now off the fan; Kyle uses it for fit
+  tests and reprints it before final assembly. The plate's standoffs and the
+  back panel's port window move with the Pi.
+- **HDMI dropped for now** (Kyle): no cutout or ears on the back panel, no
+  HDMI rows on the ladder. Composite only; `config.txt` set for composite.
+- **The toggle is now the TV / CARTRIDGE mode switch, on the front panel**
+  in the IR's old hole beside the knob (Kyle). A cartridge can stay in the
+  slot while the box plays TV until the switch is flipped. The HDMI/composite
+  switch is gone with HDMI. Toggle body (8 x 13 x 20 mm) is NOMINAL.
+- **Button board trimmed to x 40** (was 60) so the toggle's body clears it.
+- **No status LED** (Kyle): the screen shows a loading icon at boot instead.
+- **IR receiver behind a perforation** (Kyle's idea): its 4 x 6 mm lens sits
+  against the back of the panel behind one 2.4 mm intake hole, so nothing
+  shows. Through 3 mm of panel the hole still gives about +/-38 deg of view,
+  and remotes are bright, so range should be fine; to be confirmed on the
+  printed panel. Only two perforations land the receiver on the button board
+  clear of the switches and posts, both at x 35.8 between Ch down and the
+  toggle; it uses the upper one (z 48.7). `box.py` asserts it sits on a
+  perforation.
+- **Back jacks moved right of the Pi window:** DC at x 75, AV at x 95. The AV
+  plug runs beside the Pi at y 33..45, in front of the jack bodies (y 52+).

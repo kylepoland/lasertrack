@@ -354,8 +354,7 @@ def front_keepouts():
     """Circles (x, z, r) and rects (x0, x1, z0, z1) the perforation stays clear of."""
     k = p.PERF_KEEPOUT
     circles = [(x, p.CONTROL_Z, p.CAP_DIA / 2 + FC + k) for x in p.BUTTON_X]
-    circles += [(p.IR_X, p.CONTROL_Z, p.IR_HOLE / 2 + k), (p.LED_X, p.LED_Z, p.LED_HOLE / 2 + k),
-                (p.ENC_X, p.CONTROL_Z, p.KNOB_DIA / 2 + k)]
+    circles += [(p.TOGGLE_X, p.CONTROL_Z, p.TOGGLE_NUT / 2 + k), (p.ENC_X, p.CONTROL_Z, p.KNOB_DIA / 2 + k)]
     b = p.BUTTON_BOARD
     i = p.BUTTON_BOARD_HOLE_INSET
     circles += [(x, z, 3.0 + 1.0) for x in (b[0] + i, b[1] - i) for z in (b[2] + i, b[3] - i)]
@@ -491,8 +490,8 @@ def make_front_panel():
     for x, z in button_board_posts():
         panel += ycyl(x, z, FP_BACK - 0.01, BUTTON_BOARD_Y, 6.0)
         panel -= ycyl(x, z, FP_BACK + 1.0, BUTTON_BOARD_Y + 1, p.PILOT_HOLE_DIA)
-    panel -= ycyl(p.IR_X, cz, FP_FRONT - 1, FP_BACK + 1, p.IR_HOLE)
-    panel -= ycyl(p.LED_X, p.LED_Z, FP_FRONT - 1, FP_BACK + 1, p.LED_HOLE)
+    panel -= ycyl(p.TOGGLE_X, cz, FP_FRONT - 1, FP_BACK + 1, p.TOGGLE_HOLE)
+    # The IR receiver looks out through one of the perforation holes.
     panel -= ycyl(p.ENC_X, cz, FP_FRONT - 1, FP_BACK + 1, p.ENC_HOLE)
     with BuildSketch() as sk:
         with Locations(*perforation_points()):
@@ -509,11 +508,6 @@ def make_back_panel():
     panel -= box(p.PI_X0, PI_X1, BP_INNER - 1, BP_OUTER + 1, PI_ZT - 0.5, PI_ZT + p.PI_PORT_HEIGHT + 1.0)
     panel -= ycyl(p.DC_JACK_X, z, BP_INNER - 1, BP_OUTER + 1, p.DC_JACK_HOLE)
     panel -= ycyl(p.AV_JACK_X, z, BP_INNER - 1, BP_OUTER + 1, p.AV_JACK_HOLE)
-    panel -= ycyl(p.TOGGLE_X, z, BP_INNER - 1, BP_OUTER + 1, p.TOGGLE_HOLE)
-    hw, hh = p.HDMI_CUTOUT
-    panel -= box(p.HDMI_X - hw / 2, p.HDMI_X + hw / 2, BP_INNER - 1, BP_OUTER + 1, z - hh / 2, z + hh / 2)
-    for sx in (-1, 1):
-        panel -= ycyl(p.HDMI_X + sx * p.HDMI_EAR_SPAN / 2, z, BP_INNER - 1, BP_OUTER + 1, p.PILOT_HOLE_DIA)
     panel += panel_tabs(BP_INNER, -1)
     return panel
 
@@ -595,12 +589,12 @@ def bought_parts():
     pi = [box(x0, x1, PI_Y0, PI_Y1, PI_ZB, PI_ZT),
           box(x0 + 1, x1 - 1, PI_Y1 - p.PI_PORT_DEPTH, PI_Y1 + p.PI_PORT_OVERHANG, PI_ZT, PI_ZT + p.PI_PORT_HEIGHT),
           box(PI_CX - 15, PI_CX + 15, PI_CY - 15, PI_CY + 15, PI_ZT, PI_ZT + p.PI_FAN_STACK)]
-    gx = x1 - p.PI_HOLE_INSET
+    gx = x0 + p.PI_HOLE_INSET                    # GPIO header on the -X edge
     pi.append(box(gx - 3, gx + 3, PI_Y0 + 7, PI_Y0 + 58, PI_ZT, PI_ZT + p.PI_GPIO_STACK))
     out["pi"] = Compound(pi)
-    px, py, pz = p.PI_PLUG
-    plugs = [box(x0 - px, x0 + 0.5, PI_Y0 + y - py / 2, PI_Y0 + y + py / 2,
-                 PI_ZT + 1.5 - pz / 2, PI_ZT + 1.5 + pz / 2) for y in (11.2, 26.0, 39.5, 54.0)]
+    py, pz = p.PI_PLUG                          # plugs off the +X (port) edge
+    plugs = [box(x1 - 0.5, x1 + room, PI_Y0 + y - py / 2, PI_Y0 + y + py / 2,
+                 PI_ZT + 1.5 - pz / 2, PI_ZT + 1.5 + pz / 2) for y, room in p.PI_PLUGS]
     out["pi_plugs"] = Compound(plugs)
 
     cz = p.CONTROL_Z
@@ -621,7 +615,8 @@ def bought_parts():
     for x in p.BUTTON_X:
         bb.append(box(x - s, x + s, BUTTON_BOARD_Y - 3.5, BUTTON_BOARD_Y, cz - s, cz + s))
         bb.append(ycyl(x, cz, FP_BACK + p.CAP_FLANGE + 0.01, BUTTON_BOARD_Y - 3.4, 3.5))
-    bb.append(box(p.IR_X - 3, p.IR_X + 3, FP_BACK + 1.0, BUTTON_BOARD_Y, cz - 4, cz + 4))
+    iw, ih = p.IR_BODY
+    bb.append(box(p.IR_X - iw / 2, p.IR_X + iw / 2, FP_BACK + 0.01, BUTTON_BOARD_Y, p.IR_Z - ih / 2, p.IR_Z + ih / 2))
     out["button_board"] = Compound(bb)
 
     ex, ez, ed = p.ENC_BODY
@@ -636,8 +631,9 @@ def bought_parts():
     z = p.BACK_ROW_Z
     out["dc_jack"] = ycyl(p.DC_JACK_X, z, BP_INNER - 18, BP_INNER - 0.01, 11.0)
     out["av_jack"] = ycyl(p.AV_JACK_X, z, BP_INNER - 18, BP_INNER - 0.01, 8.0)
-    out["toggle"] = box(p.TOGGLE_X - 4, p.TOGGLE_X + 4, BP_INNER - 13, BP_INNER - 0.01, z - 6.5, z + 6.5)
-    out["hdmi"] = box(p.HDMI_X - 10, p.HDMI_X + 10, BP_INNER - 25, BP_INNER - 0.01, z - 5, z + 5)
+    tx, tz, td = p.TOGGLE_BODY
+    out["toggle"] = box(p.TOGGLE_X - tx / 2, p.TOGGLE_X + tx / 2, FP_BACK + 0.01, FP_BACK + td,
+                        cz - tz / 2, cz + tz / 2)
     return out
 
 
@@ -720,7 +716,13 @@ def check(parts, placed, bought):
     for x, y in riser_positions():
         gap = max(ox0 - x, x - ox1, oy0 - y, y - oy1) - p.RISER_OD / 2
         assert gap > 2, f"header opening runs into the riser at ({x:.1f}, {y:.1f})"
-    print(f"front panel: {len(perforation_points())} intake holes")
+    perfs = perforation_points()
+    print(f"front panel: {len(perfs)} intake holes")
+    ir_gap = min(math.hypot(x - p.IR_X, z - p.IR_Z) for x, z in perfs)
+    print(f"IR receiver at x {p.IR_X}, z {p.IR_Z}: behind a perforation ({ir_gap:.2f} off its centre); "
+          f"toggle at x {p.TOGGLE_X}; button board x {p.BUTTON_BOARD[0]}..{p.BUTTON_BOARD[1]}")
+    assert ir_gap < 0.05, "IR receiver isn't behind a perforation hole"
+    assert p.BUTTON_BOARD[0] + p.IR_BODY[0] / 2 <= p.IR_X <= p.BUTTON_BOARD[1] - p.IR_BODY[0] / 2, "IR off the board"
     cuts = lcd_post_cuts()
     print(f"screen: board {p.LCD_BOARD[0]} x {p.LCD_BOARD[1]} centred x {lcd_board_x():.1f}, glass/window x "
           f"{p.LCD_X}; screws on {p.LCD_HOLES[0]:.1f} x {p.LCD_HOLES[1]:.1f} (holes {p.LCD_HOLE_DIA}, M2); "

@@ -67,9 +67,15 @@ Decided 2026-11-18 (option (a) of the three considered; see `decisions.md`).
 - **The daemon owns all input.** The same button means different things per
   mode (Ch ▲ changes channel, or skips to the next episode), so FS42 and mpv
   never read keys directly.
-- **Mode switching:** inserting a cartridge stops FS42's player and starts the
-  cartridge; pulling it out (or Stop) returns to channels, which pick up
-  whatever is scheduled now. A short "tape loading" clip covers the gap.
+- **Mode switching (changed 2026-12-03):** a toggle on the front panel picks
+  TV or CARTRIDGE mode. A cartridge can sit in the slot while the box stays
+  on TV; flipping the toggle to CARTRIDGE stops FS42's player and starts the
+  cartridge, and flipping back returns to channels, which pick up whatever
+  is scheduled now. A short "tape loading" clip covers the gap. Still open:
+  what CARTRIDGE mode shows with no cartridge in, and whether pulling the
+  cartridge out in CARTRIDGE mode returns to channels by itself.
+- **Boot spinner (2026-12-03):** the small screen shows a loading icon as
+  soon as the Pi can drive it after power-on. It replaces the status LED.
 - **No menus on the TV.** On-screen text is passive and VCR-style (`▶ PLAY`,
   `CH 03`, loading screens), in the spirit of 240-MP. Cartridges are assigned
   from a small web page on the LAN, opened on a phone: insert a blank
@@ -97,8 +103,8 @@ Decided 2026-11-18 (option (a) of the three considered; see `decisions.md`).
   - Playlist or collection: the box remembers which item is current (Plex
     playlists don't); each item's position still comes from Plex. Shuffle is
     a per-cartridge option.
-  - Quality follows the output switch: composite asks Plex for a ~480p
-    transcode; HDMI direct-plays (or a 720p/1080p transcode on Wi-Fi).
+  - Quality: composite only for now (HDMI dropped 2026-12-03), so Plex is
+    asked for a ~480p transcode.
 - **Channels read the share directly**, as FS42 expects, and must not touch
   Plex watch history.
 - **No duplicate library.** Kyle does not want transcoded copies of the
@@ -196,11 +202,11 @@ Decided 2026-11-18 unless marked Open. Wiring goes in `electronics/` as pin maps
 | WCH-LinkE programmer | Flashes cartridge chips through the slot | USB to the Pi |
 | 1.54" 240×240 IPS LCD (ST7789, SPI) | Cover art and progress in cartridge mode; channel number in TV mode | LCD rather than OLED: no burn-in from a channel number shown for hours. Suggested: Adafruit product 3787 (not bought) |
 | 5 push buttons + EC11 rotary encoder with push | Controls above | |
-| IR receiver (TSOP38238) | Remote, later | Needs a window on the front panel |
-| Output-select switch | HDMI or composite, read at boot | Panel-mount mini toggle on the back panel (was a DIP switch; see `decisions.md`) |
+| IR receiver (TSOP38238) | Remote, later | Behind one of the front perforation holes, so it doesn't show (2026-12-03) |
+| Mode switch | TV or CARTRIDGE mode | Panel-mount mini toggle on the front panel beside the knob (2026-12-03; was the back-panel HDMI/composite switch) |
 | Power button on GPIO3 | Safe shutdown and wake | Pulling power can corrupt the SD card |
 | Heatsink + 30 mm 5 V fan | Cooling in a closed box | Pi switches the fan by temperature; exhausts through the top grille, intake through the front perforations |
-| Back panel | Power jack, HDMI (panel extension), one 3.5 mm 4-pole AV jack (panel extension), Pi's own Ethernet/USB through a cutout | Kyle's AV cable splits video and stereo audio, so no RCA jacks (2026-11-20) |
+| Back panel | Power jack, one 3.5 mm 4-pole AV jack (panel extension), Pi's own Ethernet/USB through a cutout | Kyle's AV cable splits video and stereo audio, so no RCA jacks (2026-11-20). HDMI dropped for now (2026-12-03) |
 | 5 V 4 A barrel-jack supply (Mean Well GST25 series) | Power for everything | Panel 5.5 x 2.1 jack, then a short barrel-to-USB-C lead into the Pi (2026-11-20, replaces the official USB-C supply) |
 
 - **No microcontroller in the box.** Superseded for cartridges 2026-11-24:
@@ -209,13 +215,12 @@ Decided 2026-11-18 unless marked Open. Wiring goes in `electronics/` as pin maps
 
 ### Video output
 
-- **One TV at a time.** HDMI to a modern TV, or the Pi's own composite out to
-  the CRT (better on a CRT than an HDMI-to-composite converter).
-- **A DIP switch on a GPIO pin selects the output at boot**, using a
-  conditional section in the Pi's `config.txt` (`[gpioN=1]`), read by the
-  firmware before Linux starts. The daemon reads the same pin to pick Plex
-  quality. Flipping it needs a reboot. Spare switch positions are available
-  for later (e.g. NTSC/PAL, 240p/480i).
+- **Composite only for now (2026-12-03).** The Pi's own composite out to the
+  CRT; `config.txt` is set for composite permanently. HDMI was dropped from
+  the back panel and the output switch went with it. If HDMI comes back, it
+  needs a panel extension and a way to pick the output again.
+- ~~A switch on a GPIO pin selects HDMI or composite at boot~~ (superseded
+  2026-12-03; the toggle is now the TV/CARTRIDGE mode switch).
 
 ## Set-top box
 
