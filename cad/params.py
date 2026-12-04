@@ -316,8 +316,12 @@ LCD_PINS_X = -1             # pins toward -X
 LCD_BOARD_X = LCD_X - LCD_PINS_X * (LCD_GLASS_FAR_SIDE - LCD_GLASS_PIN_SIDE) / 2   # board centre
 LCD_ACTIVE = 27.7
 LCD_WINDOW_MARGIN = 0.6     # window larger than the active area, per side
-LCD_FACE_HEIGHT = 3.0       # NOMINAL: PCB top to glass face (sets post length)
+LCD_FACE_HEIGHT = 2.0       # FITTED 2026-12-03: PCB top to glass face (post length); 3.0 left a 1 mm gap
 LCD_PILOT = 1.7             # M2 thread-forming into PLA (screen holes take M2)
+LCD_PCB_THICK = 1.6         # NOMINAL: standard board
+LCD_SCREW_LENGTH = 5.0      # Kyle's M2 x 5
+LCD_SCREW_SPARE = 0.6       # pilot runs this far past the screw tip
+LCD_FACE_SKIN = 5 * LAYER_HEIGHT   # 1.0: panel left in front of the blind pilot (prints face-down)
 
 # Buttons: 12 x 12 mm tactile switches (7.3 mm tall with plunger) soldered to
 # a strip of perfboard behind the panel, pressed through printed caps.

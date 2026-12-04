@@ -448,8 +448,16 @@ def add_lcd(panel, y_back, hole_dia=p.LCD_HOLE_DIA, x=p.LCD_X, pins=p.LCD_PINS_X
         keep = box(px - 10, fx, y_back - 1, y_back + 10, pz - 10, pz + 10) if fx > px else \
             box(fx, px + 10, y_back - 1, y_back + 10, pz - 10, pz + 10)
         panel += post & keep
-        panel -= ycyl(px, pz, y_back + 0.6, y_back + p.LCD_FACE_HEIGHT + 1, p.LCD_PILOT)
+        panel -= ycyl(px, pz, y_back - lcd_pilot_into_panel(), y_back + p.LCD_FACE_HEIGHT + 1, p.LCD_PILOT)
     return panel
+
+
+def lcd_pilot_into_panel():
+    """How far the blind pilot reaches past the posts into the panel: the M2
+    screw's thread past the board plus spare, but never closer than
+    LCD_FACE_SKIN to the front face."""
+    want = p.LCD_SCREW_LENGTH - p.LCD_PCB_THICK + p.LCD_SCREW_SPARE - p.LCD_FACE_HEIGHT
+    return min(max(want, 0), p.PANEL_THICK - p.LCD_FACE_SKIN)
 
 
 def lcd_post_cuts(hole_dia=p.LCD_HOLE_DIA, x=p.LCD_X, pins=p.LCD_PINS_X):
@@ -599,7 +607,7 @@ def bought_parts():
     lw, lh = p.LCD_BOARD
     bx = lcd_board_x()
     gh = p.LCD_GLASS[1]
-    lcd = [box(bx - lw / 2, bx + lw / 2, FP_BACK + p.LCD_FACE_HEIGHT, FP_BACK + p.LCD_FACE_HEIGHT + 1.6,
+    lcd = [box(bx - lw / 2, bx + lw / 2, FP_BACK + p.LCD_FACE_HEIGHT, FP_BACK + p.LCD_FACE_HEIGHT + p.LCD_PCB_THICK,
                cz - lh / 2, cz + lh / 2),
            # glass from the pins side, with the display module running on to the far side
            box(*sorted((bx + p.LCD_PINS_X * (lw / 2 - p.LCD_GLASS_PIN_SIDE),
@@ -719,6 +727,14 @@ def check(parts, placed, bought):
           f"posts cut flat {cuts[0][0]:.2f} (pin side) and {cuts[1][0]:.2f} (far side) from the screw; "
           f"far posts are C-shaped, the M2 thread keeps {cuts[1][2]:.0f} deg")
     assert cuts[0][1] >= 0.6, "screen post too thin beside the glass"
+    pilot = p.LCD_FACE_HEIGHT + lcd_pilot_into_panel()
+    thread = p.LCD_SCREW_LENGTH - p.LCD_PCB_THICK
+    print(f"screen screws M2 x {p.LCD_SCREW_LENGTH:.0f}: {thread:.1f} past the board into a {pilot:.1f} pilot "
+          f"({p.LCD_FACE_HEIGHT:.1f} post + {lcd_pilot_into_panel():.1f} into the panel, "
+          f"{p.PANEL_THICK - lcd_pilot_into_panel():.1f} left at the face)")
+    assert pilot >= thread + 0.4, "screen screws bottom out"
+    skin = p.PANEL_THICK - lcd_pilot_into_panel()
+    assert abs(skin / p.LAYER_HEIGHT - round(skin / p.LAYER_HEIGHT)) < 1e-9 and skin >= 0.8
     assert cuts[1][2] >= 240, "far-side screen posts hold too little of the screw"
 
     # Every pair of parts must not overlap (touching faces are fine).

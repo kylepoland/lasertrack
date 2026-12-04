@@ -1332,3 +1332,12 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
   the box check asserts at least 240. Kyle chose cutting over any other fix.
 - The screen stand-in in `box.py` now includes the module, so the overlap
   check guards these posts.
+- **Screen posts 1 mm shorter, pilots deeper** (same day, from the reprinted
+  fixture). The 3.0 mm posts (`LCD_FACE_HEIGHT`, a nominal guess) left a
+  1 mm gap between the screen and the window, so they are 2.0 (fitted). Kyle's
+  M2 x 5 screws bottomed out: the pilot stopped at the panel's back face and
+  was only 2.4 deep for 3.4 mm of screw past the 1.6 board. The pilot is now
+  blind into the panel, 4.0 deep from the post top (screw + 0.6 spare),
+  leaving 1.0 mm (5 layers) of the 3 mm panel solid at the face, which prints
+  face-down. The box check asserts the pilot outruns the screw and the face
+  skin stays whole layers.

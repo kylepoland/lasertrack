@@ -22,7 +22,7 @@ means editing its block and rebuilding.
 | Shell screws (8) | M3 x 35 pan head, hex socket | Up through the floor, columns and plate into the top tiles | `SHELL_SCREW_*` |
 | Panel and board screws | M3 x 6 low pan head (Kyle has these) | Panels (4), button board (4), slot onto risers needs M3 x 8 (4) | — |
 | Pi screws | M2.5 x 6 (4) | Pi onto the plate standoffs | `PI_PILOT` |
-| Screen screws | M2 x 5 or M2 x 6 (4) | Screen onto its posts (its holes are too small for M2.5) | `LCD_PILOT` |
+| Screen screws | M2 x 5 (4), Kyle has these | Screen onto its posts (its holes are too small for M2.5); blind pilots 4.0 deep | `LCD_PILOT`, `LCD_SCREW_LENGTH` |
 | Feet | Printed, glued in | Or stick-on rubber bumpers | `FOOT_*` |
 
 Already owned: Raspberry Pi 4 (2 GB), spring ball plungers, and (2026-11-30) every part above
