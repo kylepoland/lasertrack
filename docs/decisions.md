@@ -1379,3 +1379,21 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
   perforation.
 - **Back jacks moved right of the Pi window:** DC at x 75, AV at x 95. The AV
   plug runs beside the Pi at y 33..45, in front of the jack bodies (y 52+).
+
+## 2026-12-12: Box M3 holes take heat-set inserts
+
+- **What went wrong.** Kyle pressed M3 inserts into the printed top tiles and
+  plate, and the melted PLA filled the insert threads. Every box M3 hole was a
+  2.6 mm pilot for screwing straight into PLA; the box model ignored
+  `SCREW_MODE`, and an earlier answer wrongly said the box already allowed
+  inserts.
+- **`SCREW_MODE = "insert"`, and the box follows it** through `M3_HOLE`: 4.0 mm
+  holes for the M3 x 4 inserts in the top-tile tabs, slot risers, panel tabs
+  and button-board posts (20 inserts). The riser and button-post holes are blind,
+  running 0.7 mm past the insert or the screw tip, whichever is deeper.
+  Button-board posts grew from 6.0 to 7.36 (insert + 4 lines of wall).
+- **Pi (M2.5) and screen (M2) stay screwed straight into PLA**: Kyle only has
+  M3 inserts.
+- **Checks:** at least 1.68 mm (4 lines) of wall round every insert; the
+  insert is shorter than its tab; each screw reaches into its insert.
+- `INSERT_LENGTH` 4.0 is nominal until Kyle confirms it from the packet.

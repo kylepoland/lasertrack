@@ -110,6 +110,17 @@ WIRE_Z0 = DUPONT_Z0 - p.DUPONT_WIRE_BEND                         # wires bent aw
 
 TAB_X_IN = p.SHELL_SCREW_X - p.COLUMN_OD / 2   # inner end of a top-tile tab
 
+# M3 screws thread into heat-set inserts or straight into PLA (p.SCREW_MODE).
+M3_POST_OD = p.INSERT_HOLE_DIA + 2 * p.POST_WALL   # posts sized for the insert either way
+RISER_REACH = p.SLOT_SCREW_LENGTH - p.BASE_THICK   # slot screw past the slot's base
+BUTTON_REACH = p.SCREW_LENGTH - p.BUTTON_BOARD_T   # button-board screw past the perfboard
+
+
+def m3_blind_depth(reach):
+    """Depth of a blind M3 hole: past the insert (if any) and the screw tip."""
+    need = max(reach, p.INSERT_LENGTH) if p.SCREW_MODE == "insert" else reach
+    return need + p.INSERT_SPARE
+
 COLORS = {"mint": "#8fd3bd", "tan": "#cfae7f", "lime": "#c6e83a", "white": "#f1f0ec",
           "orange": "#f0602c", "black": "#2a2a2a", "grey": "#9aa0a6", "green": "#2f7d4f",
           "board": "#1f5f9f", "dark": "#555555"}
@@ -217,7 +228,7 @@ def tile_tab(sx, ys, y_plate=None):
         pts = [(xw, yb), (xi, yb), (xi, y_plate), (xw, y_plate)]
     tab = extrude(Pos(0, 0, PT) * make_face(Polyline(*pts, close=True)), p.TILE_TAB_THICK)
     for y in ys:
-        tab -= teardrop_z(sx * p.SHELL_SCREW_X, y, PT - 1, PT + p.TILE_TAB_THICK + 1, p.PILOT_HOLE_DIA)
+        tab -= teardrop_z(sx * p.SHELL_SCREW_X, y, PT - 1, PT + p.TILE_TAB_THICK + 1, p.M3_HOLE)
     return tab
 
 
@@ -316,7 +327,7 @@ def make_plate():
         plate -= zcyl(x, y, PB + 1.0, PI_ZB + 1, p.PI_PILOT)
     for x, y in riser_positions():
         plate += zcyl(x, y, PT - 0.01, SLOT_BASE_Z, p.RISER_OD)
-        plate -= zcyl(x, y, PB + 1.0, SLOT_BASE_Z + 1, p.SLOT_SCREW_PILOT)
+        plate -= zcyl(x, y, SLOT_BASE_Z - m3_blind_depth(RISER_REACH), SLOT_BASE_Z + 1, p.M3_HOLE)
     # Opening under the slot board's headers for the dupont plugs and wires.
     plate -= box(*header_opening(), PB - 1, PT + 1)
     # Wire pass-through between the compartments.
@@ -345,7 +356,7 @@ def panel_tabs(y_face, direction):
                                      (y_face - direction * 0.01, z1 + 8.0), close=True))
             tab += extrude(Plane.YZ.offset(gx) * tri, 4 * p.LINE_WIDTH)
         y = y_face + direction * p.PANEL_TAB_DEPTH / 2
-        tab -= teardrop_z(x, y, z0 - 1, z1 + 1, p.PILOT_HOLE_DIA, up=direction)
+        tab -= teardrop_z(x, y, z0 - 1, z1 + 1, p.M3_HOLE, up=direction)
         out.append(tab)
     return union(out)
 
@@ -357,7 +368,7 @@ def front_keepouts():
     circles += [(p.TOGGLE_X, p.CONTROL_Z, p.TOGGLE_NUT / 2 + k), (p.ENC_X, p.CONTROL_Z, p.KNOB_DIA / 2 + k)]
     b = p.BUTTON_BOARD
     i = p.BUTTON_BOARD_HOLE_INSET
-    circles += [(x, z, 3.0 + 1.0) for x in (b[0] + i, b[1] - i) for z in (b[2] + i, b[3] - i)]
+    circles += [(x, z, M3_POST_OD / 2 + 1.0) for x in (b[0] + i, b[1] - i) for z in (b[2] + i, b[3] - i)]
     lw, lh = p.LCD_BOARD
     bx = lcd_board_x()
     rects = [(bx - lw / 2 - k, bx + lw / 2 + k, p.CONTROL_Z - lh / 2 - k, p.CONTROL_Z + lh / 2 + k)]
@@ -488,8 +499,8 @@ def make_front_panel():
     for x in p.BUTTON_X:
         panel -= ycyl(x, cz, FP_FRONT - 1, FP_BACK + 1, p.CAP_DIA + 2 * FC)
     for x, z in button_board_posts():
-        panel += ycyl(x, z, FP_BACK - 0.01, BUTTON_BOARD_Y, 6.0)
-        panel -= ycyl(x, z, FP_BACK + 1.0, BUTTON_BOARD_Y + 1, p.PILOT_HOLE_DIA)
+        panel += ycyl(x, z, FP_BACK - 0.01, BUTTON_BOARD_Y, M3_POST_OD)
+        panel -= ycyl(x, z, BUTTON_BOARD_Y - m3_blind_depth(BUTTON_REACH), BUTTON_BOARD_Y + 1, p.M3_HOLE)
     panel -= ycyl(p.TOGGLE_X, cz, FP_FRONT - 1, FP_BACK + 1, p.TOGGLE_HOLE)
     # The IR receiver looks out through one of the perforation holes.
     panel -= ycyl(p.ENC_X, cz, FP_FRONT - 1, FP_BACK + 1, p.ENC_HOLE)
@@ -689,6 +700,22 @@ def check(parts, placed, bought):
     pthread = p.SCREW_LENGTH - cb_floor
     print(f"panel screws M3 x {p.SCREW_LENGTH:.0f}: {pthread:.1f} into the {p.PANEL_TAB_THICK:.2f} tab")
     assert pthread < p.PANEL_TAB_THICK - 0.5
+    # What the M3 screws thread into, and the wall left round each hole.
+    walls = {"top-tile tab": p.SHELL_SCREW_X - TAB_X_IN - p.M3_HOLE / 2,
+             "slot riser": (p.RISER_OD - p.M3_HOLE) / 2,
+             "panel tab": min(p.PANEL_TAB_WIDTH, p.PANEL_TAB_DEPTH) / 2 - p.M3_HOLE / 2,
+             "button-board post": (M3_POST_OD - p.M3_HOLE) / 2}
+    kind = f"M3 x {p.INSERT_LENGTH:.0f} inserts in {p.M3_HOLE} holes" if p.SCREW_MODE == "insert" \
+        else f"{p.M3_HOLE} pilots (screws into PLA)"
+    print(f"M3 threads ({p.SCREW_MODE}): {kind}; walls " + ", ".join(f"{k} {v:.2f}" for k, v in walls.items()))
+    assert all(v >= p.POST_WALL - 1e-6 for v in walls.values()), "too little wall round an M3 hole"
+    rd, bd = m3_blind_depth(RISER_REACH), m3_blind_depth(BUTTON_REACH)
+    print(f"blind M3 holes: riser {rd:.1f} deep of {SLOT_BASE_Z - PT:.1f} (screw reaches {RISER_REACH:.1f}), "
+          f"button post {bd:.1f} of {BUTTON_BOARD_Y - FP_BACK:.1f} (screw reaches {BUTTON_REACH:.1f})")
+    assert rd < SLOT_BASE_Z - PT - 1 and bd < BUTTON_BOARD_Y - FP_BACK - 1
+    if p.SCREW_MODE == "insert":
+        assert p.INSERT_LENGTH <= min(thread, pthread) + 0.5, "screws barely reach into the inserts"
+        assert p.INSERT_LENGTH < min(p.TILE_TAB_THICK, p.PANEL_TAB_THICK), "insert longer than its tab"
     rs = p.COUNTERBORE_DIA / 2
     s = math.sqrt(0.5)
     flat = HW - p.BOX_BOTTOM_RADIUS + p.BOX_BOTTOM_RADIUS * s - (p.BOX_BOTTOM_RADIUS - p.BOX_BOTTOM_RADIUS * s)

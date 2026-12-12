@@ -185,7 +185,7 @@ def check(slot, front, back, board, pcb, pins):
     wall = (sl.Z0 - sl.ZB)
     assert sl.ZB < p.SPCB_SCREW_Z - p.SCREW_HEAD_DIA / 2 and p.SPCB_Z[0] < p.SPCB_SCREW_Z - p.SCREW_HEAD_DIA / 2
     print(f"back wall {wall:.1f} thick; pilot hole leaves "
-          f"{min(p.SPCB_SCREW_Z - sl.ZB, sl.Z0 - p.SPCB_SCREW_Z) - p.PILOT_HOLE_DIA / 2:.2f} each side")
+          f"{min(p.SPCB_SCREW_Z - sl.ZB, sl.Z0 - p.SPCB_SCREW_Z) - (p.PILOT_HOLE_DIA if p.SCREW_MODE == 'pla' else p.INSERT_HOLE_DIA) / 2:.2f} each side")
     plunger_low = sl.BALL_Y - p.PLUNGER_TAP_DIA / 2
     pilot_top = SPCB_TOP + p.HOLE_DEPTH
     near = min(abs(abs(x) - p.PLUNGER_X) for x in p.SPCB_SCREW_X)

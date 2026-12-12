@@ -19,6 +19,7 @@ means editing its block and rebuilding.
 | Fan | 30 x 30 mm 5 V fan on a Pi 4 heatsink, total under 17 mm above the board | Exhausts up through the top grille | `PI_FAN_STACK` |
 | Shell screws (8) | M3 x 35 pan head, hex socket | Up through the floor, columns and plate into the top tiles | `SHELL_SCREW_*` |
 | Panel and board screws | M3 x 6 low pan head (Kyle has these) | Panels (4), button board (4), slot onto risers needs M3 x 8 (4) | — |
+| Heat-set inserts (20) | M3 x 4 (Kyle has these; length to confirm), into 4.0 mm holes | Top-tile tabs (8), slot risers (4), panel tabs (4), button-board posts (4). Pi and screen screws thread straight into PLA | `SCREW_MODE`, `INSERT_*` |
 | Pi screws | M2.5 x 6 (4) | Pi onto the plate standoffs | `PI_PILOT` |
 | Screen screws | M2 x 5 (4), Kyle has these | Screen onto its posts (its holes are too small for M2.5); blind pilots 4.0 deep | `LCD_PILOT`, `LCD_SCREW_LENGTH` |
 | Feet | Printed, glued in | Or stick-on rubber bumpers | `FOOT_*` |

@@ -124,9 +124,14 @@ BOSS_WALL = 3 * LINE_WIDTH  # around the counterbore, hanging from the front ski
 # Thread mode. "pla": screw straight into a pilot hole (test prints).
 # "insert": M3 x 4 heat-set insert (final). Posts are sized for the insert
 # either way, so switching never changes the outside of the part.
-SCREW_MODE = "pla"
+# Only M3 goes into inserts (Kyle has M3 only); the Pi (M2.5) and screen (M2)
+# screws always thread into PLA.
+SCREW_MODE = "insert"       # 2026-12-12: final parts. Pilot-sized holes ruined inserts pressed into them
 PILOT_HOLE_DIA = 2.6        # M3 thread-forming into PLA; 2.5-2.8 is typical
 INSERT_HOLE_DIA = 4.0       # M3 x 4 heat-set insert (e.g. Ruthex short)
+INSERT_LENGTH = 4.0         # NOMINAL: M3 x 4; Kyle to confirm from the packet
+M3_HOLE = INSERT_HOLE_DIA if SCREW_MODE == "insert" else PILOT_HOLE_DIA   # what an M3 screw threads into
+INSERT_SPARE = 0.7          # a blind hole runs this far past the insert or the screw tip, whichever is deeper
 HOLE_DEPTH = 5.5            # 0.7 deeper than the screw reaches
 POST_WALL = 4 * LINE_WIDTH  # around the insert; inserts need ~1.5 mm to grip
 
@@ -256,7 +261,7 @@ FOOT_CLEARANCE = 0.2
 # a bezel); it stands on four risers on the chassis plate.
 SLOT_CENTER_Y = -30.0       # cartridge mid-thickness, from the box centre
 RISER_OD = 8.0
-SLOT_SCREW_PILOT = PILOT_HOLE_DIA
+SLOT_SCREW_LENGTH = 8.0     # M3 x 8 through the slot's base into a riser
 
 # Raspberry Pi 4 (Kyle's). NOMINAL from the Pi 4 drawing: 85 x 56 board, M2.5
 # holes 3.5 in from the edges, 58 mm apart along the board. Component side up
