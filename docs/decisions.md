@@ -1397,3 +1397,26 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
 - **Checks:** at least 1.68 mm (4 lines) of wall round every insert; the
   insert is shorter than its tab; each screw reaches into its insert.
 - `INSERT_LENGTH` 4.0 is nominal until Kyle confirms it from the packet.
+
+## 2026-12-14 — Movies split: regular films (ch 3) and Christmas Movies (ch 10)
+
+- **Rankin/Bass specials moved out of Movies into a TV show** (Kyle):
+  `TV/Rankin-Bass Holiday Classics/Season 00/… - S00Exx - Title.mkv`,
+  matched to TheTVDB's "Rankin-Bass Holiday Classics" (166661), whose
+  Season 0 numbers the specials. That show's Episode ordering in Plex must
+  be TheTVDB (Aired): the library default (The Movie Database) has no
+  titles for these specials and shows "Episode 2". Set on the show only, so
+  other shows keep their numbering.
+- **Channel 3 = the 32 regular films; channel 10 = the 11 Christmas films**
+  (Kyle's lists; Serendipity and The Family Man count as Christmas). Both
+  read the one Movies folder: channel 10 `include`s the Christmas titles,
+  channel 3 `exclude`s them and El Camino (still on the NAS for channel 5).
+  Each prefix must match exactly one folder, so a typo or rename fails the
+  setup instead of quietly moving a film. A new film lands on channel 3 by
+  default; a new Christmas film needs adding to both lists.
+- **Random order, reshuffled every pass, is FS42's own behaviour:** it
+  picks at random among the least-played films, so each plays once per
+  pass. Channel 3's counts were zeroed once (the 7 films carried over from
+  the old channel had counts, so the first pass repeated after 26).
+- **One 30 s spot after each film, no waiting for the half hour** (Kyle):
+  `spot_s = 30` on both, as on the TV channels.

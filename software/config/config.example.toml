@@ -36,14 +36,49 @@ service = "fs42.service"
 # one 30 s ident after each item. exclude: names (or their start) to leave out.
 # blackout = [22, 7]: black screen 22:00-07:00; an item started before 22:00
 # plays to its end, and the next one starts at 07:00.
+# Movies: every film in Movies except the Christmas ones (channel 10) and
+# El Camino (it plays on channel 5). One 30 s spot after each film, no
+# waiting for the half hour. Random order; FS42 picks among the
+# least-played, so each film plays once per pass and every pass is a new
+# shuffle. A film added to Movies joins this channel on the next fs42-setup;
+# a new Christmas film needs adding to both lists below.
 [[channels]]
 name = "LT Movies"
 number = 3
 folders = ["Movies"]
+spot_s = 30
 exclude = [
   "El Camino - A Breaking Bad Movie",
   "A Christmas Story",
+  "Elf (",
+  "Home Alone (",
+  "Home Alone 2",
+  "How the Grinch Stole Christmas",
+  "It's A Wonderful Life",
   "National Lampoon's Christmas Vacation",
+  "The Santa Clause (",
+  "The Santa Clause 2",
+  "The Family Man",
+  "Serendipity",
+]
+
+[[channels]]
+name = "Christmas Movies"
+number = 10
+folders = ["Movies"]
+spot_s = 30
+include = [
+  "A Christmas Story",
+  "Elf (",
+  "Home Alone (",
+  "Home Alone 2",
+  "How the Grinch Stole Christmas",
+  "It's A Wonderful Life",
+  "National Lampoon's Christmas Vacation",
+  "The Santa Clause (",
+  "The Santa Clause 2",
+  "The Family Man",
+  "Serendipity",
 ]
 
 [[channels]]

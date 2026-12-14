@@ -88,6 +88,10 @@ class ChannelConfig:
     # Entries inside a folder to leave out, by the start of their name
     # ("A Christmas Story" matches "A Christmas Story (1983) {tmdb-850}").
     exclude: list[str] = field(default_factory=list)
+    # If set, only these entries of the folders play (same matching). Each
+    # include and exclude must match exactly one entry, so a typo or a
+    # renamed film fails loudly instead of silently dropping out.
+    include: list[str] = field(default_factory=list)
     # 0: FS42's usual half-hour slots, the gap after each item filled with
     # idents. 10, 30 or 60: no slots; exactly one ident of that length after
     # each item, then the next one starts.

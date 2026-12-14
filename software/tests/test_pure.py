@@ -138,7 +138,7 @@ def test_exclude_must_match(tmp_path, monkeypatch):
 
 def test_example_config_loads():
     cfg = load(Path(__file__).parent.parent / "config" / "config.example.toml")
-    assert cfg.output == "composite" and [c.number for c in cfg.channels] == list(range(3, 10))
+    assert cfg.output == "composite" and sorted(c.number for c in cfg.channels) == list(range(3, 11))
 
 
 def test_store_roundtrip(tmp_path):

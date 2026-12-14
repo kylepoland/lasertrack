@@ -248,21 +248,26 @@ def _clear_links(path: Path) -> None:
     path.rmdir()
 
 
-def _link_folder(dst: Path, src: Path, exclude: list[str]) -> list[str]:
-    """dst -> src, or, if any of src's entries are excluded, a folder of links
-    to the rest. Returns the exclude prefixes that matched here."""
+def _link_folder(dst: Path, src: Path, exclude: list[str], include: list[str] | None = None) -> list[str]:
+    """dst -> src, or, if include is given or any of src's entries are
+    excluded, a folder of links to the entries kept: those matching an
+    include prefix (all, if include is empty) and no exclude prefix.
+    Returns one prefix per entry it matched, so a prefix matching two
+    entries shows up twice."""
     if not src.is_dir():
         raise FileNotFoundError(f"{src} not found (is the share mounted?)")
+    include = include or []
     children = sorted(c for c in src.iterdir() if not c.name.startswith("."))
-    used = [e for e in exclude if any(c.name.startswith(e) for c in children)]
-    if not used:
+    matched = [p for c in children for p in exclude + include if c.name.startswith(p)]
+    if not matched and not include:
         dst.symlink_to(src, target_is_directory=True)
         return []
     dst.mkdir()
     for c in children:
-        if not any(c.name.startswith(e) for e in exclude):
+        wanted = not include or any(c.name.startswith(p) for p in include)
+        if wanted and not any(c.name.startswith(e) for e in exclude):
             (dst / c.name).symlink_to(c, target_is_directory=c.is_dir())
-    return used
+    return matched
 
 
 PENDING = ".lt_rebuild_pending"  # in a channel's catalog folder
@@ -348,10 +353,11 @@ def setup_channels(cfg: Config, build_root: Path | None = None) -> list[ChannelS
             (chan_dir / POOL_TAG).mkdir()
         used = []
         for rel, target in links:
-            used += _link_folder(chan_dir / rel, target, ch.exclude)
-        for e in ch.exclude:
-            if used.count(e) != 1:
-                raise ValueError(f"{ch.name}: exclude {e!r} matched {used.count(e)} folders, not 1")
+            used += _link_folder(chan_dir / rel, target, ch.exclude, ch.include)
+        for kind, prefixes in (("exclude", ch.exclude), ("include", ch.include)):
+            for e in prefixes:
+                if used.count(e) != 1:
+                    raise ValueError(f"{ch.name}: {kind} {e!r} matched {used.count(e)} entries, not 1")
         if not dry:
             make_bumps(chan_dir / BUMP_TAG, ch.name, ch.number)
         conf = channel_conf(ch.name, ch.number, f"catalog/{slug}", tags, ch.play, ch.spot_s, ch.blackout)

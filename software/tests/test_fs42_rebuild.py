@@ -307,3 +307,27 @@ def test_random_start_sets_some_index(tmp_path):
         fs42_db.set_sequence_start(db, snap, now, now.replace(hour=0), SPOT, rng=random.Random(seed))
         picks.add(con.execute("SELECT current_index FROM named_sequence").fetchone()[0])
     assert len(picks) > 1
+
+
+def test_include_keeps_only_listed_films(tmp_path, monkeypatch):
+    monkeypatch.setattr("lasertrack.fs42.make_bumps", lambda *a: None)
+    import pytest
+
+    media = tmp_path / "media" / "Movies"
+    for m in ("Elf (2003)", "Home Alone (1990)", "Home Alone 2- Lost in New York (1992)", "Avatar (2009)"):
+        (media / m).mkdir(parents=True)
+        (media / m / "x.mkv").write_text("x")
+    f = tmp_path / "config.toml"
+    base = f'media_root = "{tmp_path / "media"}"\n[fs42]\ndir = "{tmp_path / "fs42"}"\n'
+    f.write_text(base + '[[channels]]\nname = "Xmas"\nnumber = 10\nfolders = ["Movies"]\n'
+                 'include = ["Elf (", "Home Alone (", "Home Alone 2"]\n'
+                 '[[channels]]\nname = "Films"\nnumber = 3\nfolders = ["Movies"]\n'
+                 'exclude = ["Elf (", "Home Alone (", "Home Alone 2"]\n')
+    xmas, films = setup_channels(load(f))
+    assert sorted(p.name for p in (xmas.chan_dir / "movies").iterdir()) == [
+        "Elf (2003)", "Home Alone (1990)", "Home Alone 2- Lost in New York (1992)"]
+    assert [p.name for p in (films.chan_dir / "movies").iterdir()] == ["Avatar (2009)"]
+    # A prefix matching two films is refused rather than guessed.
+    f.write_text(base + '[[channels]]\nname = "Xmas"\nnumber = 10\nfolders = ["Movies"]\ninclude = ["Home Alone"]\n')
+    with pytest.raises(ValueError, match="matched 2 entries"):
+        setup_channels(load(f))
