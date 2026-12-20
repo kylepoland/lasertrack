@@ -1420,3 +1420,14 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
   the old channel had counts, so the first pass repeated after 26).
 - **One 30 s spot after each film, no waiting for the half hour** (Kyle):
   `spot_s = 30` on both, as on the TV channels.
+
+## 2026-12-20: Cartridge screws thread straight into PLA
+
+- **The cartridge has its own switch, `CART_SCREW_MODE = "pla"`.** Kyle: a
+  cartridge is assembled once in most cases, so heat-set inserts are not worth
+  it there. Its back-half posts get 2.6 mm pilots (2.38 mm of wall); the M3 x 6
+  screws have 4.8 mm of thread. Applies to both `cartridge.py` and
+  `cartridge_pcb.py`.
+- The posts stay sized for an insert, so switching back later changes only the
+  hole, never the outside.
+- The box and slot keep `SCREW_MODE = "insert"`: they come apart for service.

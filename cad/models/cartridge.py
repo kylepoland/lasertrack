@@ -7,7 +7,7 @@ one-layer "bridge" layers (a slot, then a square) let it print face-down
 without support. Its wall is thinned at the seam (rebate) to receive the back
 half's lip.
 Back half: posts rising to meet the front bosses, each with a pilot hole for
-screwing into PLA or a heat-set insert hole (params.SCREW_MODE), a lip around
+screwing into PLA or a heat-set insert hole (params.CART_SCREW_MODE), a lip around
 the rim that aligns the halves, two internal ribs that stiffen the faces, and
 the slot interface:
   - a track (groove) up each end, off-centre toward the back, that rides on a
@@ -55,7 +55,7 @@ SKIN_FRONT_Z = T - p.SKIN_FRONT                          # underside of front sk
 JOINT_Z = T - p.COUNTERBORE_DEPTH - p.UNDER_HEAD         # boss bottom = post top
 BOSS_R = p.COUNTERBORE_DIA / 2 + p.BOSS_WALL
 POST_R = p.INSERT_HOLE_DIA / 2 + p.POST_WALL                # same in both screw modes
-HOLE_DIA = p.PILOT_HOLE_DIA if p.SCREW_MODE == "pla" else p.INSERT_HOLE_DIA
+HOLE_DIA = p.PILOT_HOLE_DIA if p.CART_SCREW_MODE == "pla" else p.INSERT_HOLE_DIA
 CB_FLOOR_Z = T - p.COUNTERBORE_DEPTH
 KEEP_R = BOSS_R + 0.3                                    # lip/rebate stop short of bosses
 BOTTOM_Y = -H / 2
@@ -346,7 +346,7 @@ def check(front, back):
           f"under text {p.SKIN_FRONT - p.ENGRAVE_DEPTH:.2f}), back {p.SKIN_BACK:.2f} mm")
     print(f"screw: head {T - head_top:.2f} below face, joint at {T - JOINT_Z:.2f} below face, "
           f"{JOINT_Z - tip:.2f} of thread in the post "
-          f"({p.SCREW_MODE}: {HOLE_DIA} hole, post wall {POST_R - HOLE_DIA / 2:.2f}), tip {tip - hole_bottom:.2f} above "
+          f"({p.CART_SCREW_MODE}: {HOLE_DIA} hole, post wall {POST_R - HOLE_DIA / 2:.2f}), tip {tip - hole_bottom:.2f} above "
           f"hole bottom, {hole_bottom:.2f} floor under hole")
     print(f"lip: {p.LIP_HEIGHT} high into {p.LIP_HEIGHT + p.LIP_TOP_GAP} rebate, "
           f"{p.LIP_CLEARANCE} clearance per side")

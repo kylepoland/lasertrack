@@ -130,6 +130,9 @@ SCREW_MODE = "insert"       # 2026-12-12: final parts. Pilot-sized holes ruined 
 PILOT_HOLE_DIA = 2.6        # M3 thread-forming into PLA; 2.5-2.8 is typical
 INSERT_HOLE_DIA = 4.0       # M3 x 4 heat-set insert (e.g. Ruthex short)
 INSERT_LENGTH = 4.0         # NOMINAL: M3 x 4; Kyle to confirm from the packet
+# The cartridge has its own switch: it is assembled once, so its M3 screws thread
+# straight into PLA (Kyle, 2026-12-20). Its posts stay sized for an insert.
+CART_SCREW_MODE = "pla"
 M3_HOLE = INSERT_HOLE_DIA if SCREW_MODE == "insert" else PILOT_HOLE_DIA   # what an M3 screw threads into
 INSERT_SPARE = 0.7          # a blind hole runs this far past the insert or the screw tip, whichever is deeper
 HOLE_DEPTH = 5.5            # 0.7 deeper than the screw reaches
