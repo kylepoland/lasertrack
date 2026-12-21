@@ -39,13 +39,14 @@ most forgiving on a hot plate.
 
 ## Cartridge board (all parts on top)
 
-1. **Stencil jig.** Print a flat plate with a pocket the board drops into:
-   81.4 × 8.3 mm (0.2 mm per side), 1.6 mm deep, so the board's top sits flush
-   with the plate. Boards are 1.6 mm ±10 %: measure one, and if it sits proud
-   or low, change the pocket depth (whole layers), not the board. Make the
-   plate at least 30 mm bigger than the board on every side so the stencil
-   lies flat on it, and tape the stencil to the plate along one edge as a
-   hinge.
+1. **Stencil jig** (`cad/models/stencil_jig.py`, print flat with ironing
+   on). The board drops into a pocket, pads down, and stands 0.2 mm proud of
+   the plate so the stencil presses onto it. Lay the stencil inside the four
+   corner stops (2 mm of play each way), slide it until the openings sit on
+   the pads, and tape its long edge on the wide margin as a hinge. Flip it up
+   between boards. If boards sit too proud or low, change `JIG_PROUD` (whole
+   layers), not the board. Lift each board out by its ends with tweezers, in
+   the notches.
 2. Clean the board's top with isopropyl alcohol. Align the stencil by eye
    over the pads (there are no fiducials), squeegee once, firmly, at about
    45°. Lift straight up. Check the chip's pads under a loupe: every one

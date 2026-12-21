@@ -1450,3 +1450,23 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
   the board's centre line, the pads and the slot are unchanged.
   `CPCB_WIDTH_MEASURED` holds the measured value; `CPCB_WIDTH` stays the
   KiCad outline. Tune `CPCB_POCKET_Z` after printing if needed.
+
+## 2026-12-20: Cartridge stencil jig (`cad/models/stencil_jig.py`)
+
+- **The board stands 0.2 mm proud of the plate** (pocket 1.4 mm = 7 layers,
+  for a nominal 1.6 mm board). Kyle's cheap calipers read 1.5 mm, so the jig
+  is designed for 1.6 and checked at 1.5, where it is still 0.1 proud. Proud,
+  not flush: the stencil then presses onto the board, while a board sitting
+  low leaves a gap that lets paste smear under the stencil (Kyle's idea).
+- **Pocket 81.4 x 8.2 mm**: `FIT_CLEARANCE` around the board, width from the
+  measured 7.8 mm. Lift notches at both ends, 1 mm below the pocket floor and
+  3 mm under the board end (clear of the end pads), let tweezers lift the board
+  without touching the paste.
+- **Stencil located by four L-shaped corner stops with 2 mm of play per side**,
+  not a tight frame. The board's openings are centred on the 150 x 100 stencil,
+  but it is lined up by eye and taped, so the stops only keep it roughly
+  centred. Corners only, so every edge stays open for tape.
+- **Tape hinge on one long edge** (+Y), which gets a 20 mm margin of plate for
+  the tape. Line up, tape the hinge, then the stencil flips up and down
+  between boards.
+- Prints flat, pocket up, nothing bridges; ironing on for top surfaces.

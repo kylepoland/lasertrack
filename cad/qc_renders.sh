@@ -101,3 +101,13 @@ for t in front_left front_right back ladder screen; do
 done
 r box_plate_header --zup $O/box_plate.stl@$LIME $O/box_bought_dupont.stl@$BLACK $O/box_bought_slot_board.stl@$GREEN --focus 8,-24,32,60 --view top
 r box_screen_back --zup $O/box_front_panel.stl@$WHITE $O/box_bought_lcd.stl@$BLUE --focus -88,-60,44,70 --view back
+
+# --- Cartridge stencil jig (Z up, hinge edge at +Y: pass --zup) ---
+J=out/stencil_jig; STEEL="#c0c4c8"; JIG="#e8dcc4"; PCB="#2f7d4f"
+r stencil_jig --zup $J.stl@$JIG
+r stencil_jig_loaded --zup $J.stl@$JIG ${J}_board.stl@$PCB ${J}_stencil.stl@$STEEL
+r stencil_jig_pocket --zup $J.stl@$JIG ${J}_board.stl@$PCB --focus 36,0,4,24 --view top
+r stencil_jig_corner --zup $J.stl@$JIG ${J}_stencil.stl@$STEEL --focus 72,47,4,26 --view top
+r stencil_jig_section_across --zup ${J}_section_across_jig.stl@$JIG ${J}_section_across_board.stl@$PCB ${J}_section_across_stencil.stl@$STEEL --focus 0,0,3.5,14 --view side
+r stencil_jig_section_notch --zup ${J}_section_along_jig.stl@$JIG ${J}_section_along_board.stl@$PCB ${J}_section_along_stencil.stl@$STEEL --focus 39,0,3.5,14 --view front
+r stencil_jig_section_stop --zup ${J}_section_across_jig.stl@$JIG ${J}_section_across_stencil.stl@$STEEL --focus 0,52,4,14 --view side

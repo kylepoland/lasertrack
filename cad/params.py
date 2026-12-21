@@ -453,3 +453,26 @@ SPCB_SCREW_Z = -4.8         # middle of the slot's back wall
 SPCB_HEADERS = ((-7.62, 7), (21.5, 2))   # (x of pin 1, pin count), 2.54 mm pitch
 SPCB_HEADER_Z = 0.5                      # CAD z of both pin rows
 SPCB_HEADER_RELIEF = (2.6, 10 * LAYER_HEIGHT)   # groove width, depth (2.0) into the floor
+
+# --- Cartridge stencil jig (stencil_jig.py) ---------------------------------
+# A plate that holds the cartridge board for stencilling (electronics/assembly.md).
+# Z up, plate top at Z = JIG_PLATE_T, X along the board, the hinge edge at +Y.
+STENCIL_SIZE = (150.0, 100.0)   # JLCPCB frameless, 0.10 mm; board openings centred
+STENCIL_THICK = 0.10
+CPCB_THICK_READING = 1.5        # Kyle's cheap calipers (2026-12-20); not trusted, so
+                                # the jig is designed for 1.6 and checked at both
+JIG_PLATE_T = 20 * LAYER_HEIGHT # 4.0
+JIG_PROUD = 1 * LAYER_HEIGHT    # a 1.6 mm board stands 0.2 above the plate (0.1 at
+                                # the 1.5 reading) so the stencil presses onto it
+JIG_POCKET_DEPTH = CPCB_THICK - JIG_PROUD    # 1.4, whole layers
+JIG_POCKET = (CPCB_LENGTH + 2 * FIT_CLEARANCE, CPCB_WIDTH_MEASURED + 2 * FIT_CLEARANCE)  # 81.4 x 8.2
+JIG_NOTCH = (6.0, 3.0, 4.0)     # lift notch at each pocket end: width (Y), run under the
+                                # board end, run past it (X); tweezers get under the board
+JIG_NOTCH_DEPTH = 12 * LAYER_HEIGHT          # 2.4 from the top: 1.0 below the pocket floor
+JIG_STENCIL_PLAY = 2.0          # per side inside the corner stops: line up by eye, then tape
+JIG_STOP_WALL = 5 * LINE_WIDTH  # 2.10, prints solid
+JIG_STOP_LEG = 12.0             # each leg of the L, from the stencil corner
+JIG_STOP_H = 5 * LAYER_HEIGHT   # 1.0 above the plate
+JIG_MARGIN = 4.0                # plate beyond the stops (front, left, right)
+JIG_HINGE_MARGIN = 20.0         # plate beyond the stencil's hinge edge: room for tape
+JIG_EDGE_CHAMFER = 0.6          # plate edges; bottom edge sits on the build plate

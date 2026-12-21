@@ -48,6 +48,7 @@ uv run python models/box.py               # set-top box (imports slot_pcb and ca
 uv run python models/cartridge_pcb.py     # cartridge with the contact PCB (successor to cartridge.py)
 uv run python models/slot_pcb.py          # slot with pogo pins and the slot PCB (successor to slot.py)
 uv run python models/panel_test.py        # panel slices and hole ladders for fitting the box's bought parts
+uv run python models/stencil_jig.py       # plate that holds the cartridge PCB for stencilling
 ```
 
 The PCBs are KiCad projects in `electronics/`, generated from
