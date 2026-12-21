@@ -13,7 +13,7 @@ tracks and detent seats), with three changes:
   - The gold contact pads on the board's underside show through the window,
     recessed by the lip thickness. The slot's pins stand that much taller.
 
-The board (electronics/cartridge_pcb, 81 x 7.9 x 1.6 mm) is modelled as a
+The board (electronics/cartridge_pcb, 81 x 7.9 x 1.6 mm drawn, 7.8 measured across) is modelled as a
 plain slab with its pads, plus an envelope above it where parts and
 connector plugs go; the checks assert nothing printed enters either.
 
@@ -45,8 +45,8 @@ BOTTOM = c.BOTTOM_Y
 # Board and frame, in the cartridge frame.
 PZ0, PZ1 = p.CPCB_POCKET_Z
 WZ0, WZ1 = p.CPCB_WINDOW_Z
-BZ0 = (PZ0 + PZ1) / 2 - p.CPCB_WIDTH / 2
-BZ1 = BZ0 + p.CPCB_WIDTH
+BZ0 = (PZ0 + PZ1) / 2 - p.CPCB_WIDTH_MEASURED / 2
+BZ1 = BZ0 + p.CPCB_WIDTH_MEASURED
 BX = p.CPCB_LENGTH / 2
 POCKET_X = BX + p.CPCB_END_CLEAR
 WINDOW_X = POCKET_X - p.CPCB_END_LIP
@@ -61,9 +61,14 @@ def box(x0, x1, y0, y1, z0, z1):
 
 
 def frame():
-    """Lips, ledges and end lips around the board, before splitting at the seam."""
-    f = box(-POCKET_X, POCKET_X, BOTTOM, LEDGE_Y1, PZ0, PZ1)
-    f -= box(-POCKET_X - 1, POCKET_X + 1, GROOVE_Y0, GROOVE_Y1, PZ0 - 1, PZ1 + 1)   # groove
+    """Lips, ledges and end lips around the board, before splitting at the seam.
+
+    Solid from skin to skin, so the ledges stand on the skins. (The pocket
+    faces are a layer or two above the skins; a frame cut only to the pocket
+    faces left each ledge floating one layer above its skin, and they
+    delaminated.)"""
+    f = box(-POCKET_X, POCKET_X, BOTTOM, LEDGE_Y1, p.SKIN_BACK - 0.01, c.SKIN_FRONT_Z + 0.01)
+    f -= box(-POCKET_X - 1, POCKET_X + 1, GROOVE_Y0, GROOVE_Y1, PZ0, PZ1)            # groove
     f -= box(-WINDOW_X, WINDOW_X, BOTTOM - 1, GROOVE_Y0 + 0.01, WZ0, WZ1)           # window
     f -= box(-POCKET_X - 1, POCKET_X + 1, GROOVE_Y1 - 0.01, LEDGE_Y1 + 1, WZ0, WZ1)  # parts above
     return f
@@ -161,6 +166,10 @@ def seat_zones():
 
 
 def check(front, back):
+    for name, part in (("front", front), ("back", back)):
+        n = len(part.solids())
+        print(f"{name} half: {n} solid(s) (want 1)")
+        assert n == 1, f"{name} half has a loose piece"
     ov = (front & back).volume
     print(f"halves overlap volume: {ov:.4f} mm^3 (want 0)")
     assert ov < 1e-3, "halves overlap"
@@ -179,14 +188,17 @@ def check(front, back):
     assert ov < 1e-3, "shell enters the parts envelope"
 
     pocket = PZ1 - PZ0
-    side = (pocket - p.CPCB_WIDTH) / 2
+    side = (pocket - p.CPCB_WIDTH_MEASURED) / 2
     lip_cover = (WZ0 - BZ0, BZ1 - WZ1)
-    print(f"pocket z {PZ0:.2f}-{PZ1:.2f} ({pocket:.2f} wide) for a {p.CPCB_WIDTH} board: "
+    print(f"pocket z {PZ0:.2f}-{PZ1:.2f} ({pocket:.2f} wide) for a {p.CPCB_WIDTH_MEASURED} board "
+          f"(measured; drawn {p.CPCB_WIDTH}): "
           f"{side:.2f} per side; board z {BZ0:.2f}-{BZ1:.2f}")
     print(f"window z {WZ0:.2f}-{WZ1:.2f} ({WZ1 - WZ0:.2f} wide), x +/-{WINDOW_X:.2f}; lips cover "
           f"{lip_cover[0]:.2f} / {lip_cover[1]:.2f} of the board edges; pads {p.CPAD_SIZE[1]} across leave "
           f"{(WZ1 - WZ0 - p.CPAD_SIZE[1]) / 2:.2f} each side")
-    assert side >= 0.2 - 1e-6 and min(lip_cover) >= 0.4
+    assert 0 <= side <= 0.1 + 1e-6, "board should fit the pocket snugly (bottom-edge stiffness)"
+    assert pocket >= p.CPCB_WIDTH - 1e-6, "drawn board would not fit the pocket"
+    assert min(lip_cover) >= 0.4
     assert WZ1 - WZ0 - p.CPAD_SIZE[1] >= 2.0, "pads too close to the window edges"
     assert max(abs(x) for x in p.CPAD_X) + p.CPAD_SIZE[0] / 2 < WINDOW_X - 1, "end pad under the end lip"
     print(f"board x +/-{BX:.2f}, pocket x +/-{POCKET_X:.2f}; bottom screw posts start at x "

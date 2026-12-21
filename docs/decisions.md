@@ -1431,3 +1431,22 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
 - The posts stay sized for an insert, so switching back later changes only the
   hole, never the outside.
 - The box and slot keep `SCREW_MODE = "insert"`: they come apart for service.
+
+## 2026-12-20: Cartridge PCB ledge rebuilt; pocket fits the measured board
+
+- **The ledges over the board now stand on the skins.** Kyle's print showed
+  the back ledge peeling off, held only at the detent pads. The cause was in
+  the model: the frame was built from the pocket face (z 1.8) but the back
+  skin stops at 1.6, so the ledge started one layer above air. The front
+  ledge was not attached at all (a loose solid). The frame is now solid from
+  skin to skin, and the build asserts each half is one solid.
+- **Ledges widened from 3 lines (1.26) to 5 lines (2.1)** (Kyle: wider, not
+  taller). Five lines is still printed solid, and gives more bonded area
+  against the pins' push.
+- **Pocket 8.3 -> 7.9 mm, for Kyle's measured 7.8 mm board** (drawn 7.9).
+  Pinching the bottom middle flexed; a snug board braces the two halves.
+  Pocket faces must be whole layers, so 7.9 (0.05 per side) is the closest
+  fit; 7.7 would be tighter than the board. Each face moved in one layer, so
+  the board's centre line, the pads and the slot are unchanged.
+  `CPCB_WIDTH_MEASURED` holds the measured value; `CPCB_WIDTH` stays the
+  KiCad outline. Tune `CPCB_POCKET_Z` after printing if needed.

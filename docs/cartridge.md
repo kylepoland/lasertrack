@@ -222,9 +222,9 @@ every Z face is a whole layer from its half's printed face:
 | Feature | Z (mm) | Width | Notes |
 |---|---|---|---|
 | Inside between skins | 1.6 – 10.3 | 8.7 | back skin 1.6, front skin 2.2 |
-| PCB pocket | 1.8 – 10.1 | 8.3 | 0.2 per side |
-| PCB | 2.0 – 9.9 | 7.9 | |
-| Window (between the lips) | 2.6 – 9.3 | 6.7 | lips cover 0.6 of each edge; 4 mm pads leave 1.35 each side |
+| PCB pocket | 2.0 – 9.9 | 7.9 | 0.05 per side on the measured board (snug, so the board stiffens the bottom edge) |
+| PCB | 2.05 – 9.85 | 7.8 | measured (drawn 7.9 in KiCad) |
+| Window (between the lips) | 2.6 – 9.3 | 6.7 | lips cover 0.55 of each edge; 4 mm pads leave 1.35 each side |
 
 - Length: the PCB spans x = ±40.5 (81 mm), pocket ±40.7. The bottom screw
   posts and their webs start at x = ±41.0. The window stops 1 mm inside the
@@ -233,8 +233,9 @@ every Z face is a whole layer from its half's printed face:
   1.6 mm board, so the pins push it up 0.2 mm against the ledges. Seated, the
   pads are 1.04 mm above the bottom face. The slot's pins stand that much
   taller; their stroke and compression don't change.
-- Ledges above the PCB's long edges are 1.26 mm (3 lines) and take the pins'
-  push. The back half carries the back lip and ledge, the front half the front
+- Ledges above the PCB's long edges are 2.1 mm (5 lines) and take the pins'
+  push. They are solid down to the skins (the first version left one layer of
+  air under them, and they delaminated). The back half carries the back lip and ledge, the front half the front
   ones (the seam at Z = 7.5 runs through the board). Parts zone on top: 6.2 mm
   wide (0.25 mm inside the window line), 8 mm tall, checked clear of the shell.
   At x = ±25.5 to ±34.5 the thickened skin behind the detent seats narrows it
@@ -243,7 +244,7 @@ every Z face is a whole layer from its half's printed face:
   board's length, the alignment lip/rebate stops at the board, and **all
   internal ribs are removed** (revisit after a v1 print).
 - Thinnest spot: where the pocket crosses the detent seat pads (x = ±25.5 to
-  ±34.5), about 1.3 mm of wall is left behind the entry ramp, backed by the
+  ±34.5), about 1.6 mm of wall is left behind the entry ramp, backed by the
   PCB edge. Check it in section views.
 - The pins push the PCB *up into* the cartridge, so a printed ledge above the
   strip takes that load.

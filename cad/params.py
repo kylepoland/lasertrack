@@ -397,18 +397,23 @@ AV_JACK_X, AV_JACK_HOLE = 95.0, 8.0     # 3.5 mm 4-pole panel extension; TEST-FI
 # down) the lips and ledges are walls in Y (whole lines) and every Z face is a
 # whole layer from the plate.
 CPCB_LENGTH = 81.0          # stops 0.5 short of the bottom screw posts' webs (x = +/-41.0)
-CPCB_WIDTH = 7.9            # JLCPCB outline tolerance is +/-0.2; pocket is 8.3
+CPCB_WIDTH = 7.9            # drawn outline in KiCad (layout.py); JLCPCB tolerance +/-0.2
+CPCB_WIDTH_MEASURED = 7.8   # measured on Kyle's boards (2026-12-20); the pocket fits this
 CPCB_THICK = 1.6            # standard FR-4; +/-10 % from the fab
 CPCB_CORNER_CHAMFER = 1.0   # 45 deg on the four outline corners (Kyle); also clears the
                             # printed pocket's slightly rounded inside corners
-CPCB_POCKET_Z = (9 * LAYER_HEIGHT, CART_THICKNESS - 12 * LAYER_HEIGHT)  # 1.8 .. 10.1
+CPCB_POCKET_Z = (10 * LAYER_HEIGHT, CART_THICKNESS - 13 * LAYER_HEIGHT)  # 2.0 .. 9.9
+                            # 7.9 wide: 0.05 per side on the measured board, the closest
+                            # whole-layer fit. Snug so the board braces the bottom edge
+                            # against pinching (8.3 flexed). Centre unchanged (5.95).
 CPCB_WINDOW_Z = (13 * LAYER_HEIGHT, CART_THICKNESS - 16 * LAYER_HEIGHT)  # 2.6 .. 9.3
 CPCB_END_CLEAR = 0.2        # board end to pocket end, each end
 CPCB_END_LIP = 1.0          # window stops this far inside the pocket ends
 CPCB_LIP = 2 * LINE_WIDTH   # 0.84: lip under the board; the pads sit this far up
 CPCB_GROOVE_PLAY = 0.2      # groove is this much taller than the board; the pins
                             # push the board up against the ledges when seated
-CPCB_LEDGE = 3 * LINE_WIDTH # 1.26: ledge over the board, takes the pins' push
+CPCB_LEDGE = 5 * LINE_WIDTH # 2.10: ledge over the board, takes the pins' push; widest
+                            # wall that still prints solid (3 lines delaminated)
 CPCB_PART_KEEPOUT = 0.25    # parts on top stay this far inside the window line
 CPCB_PART_HEIGHT = 8.0      # envelope checked above the board: connector + plug
 
