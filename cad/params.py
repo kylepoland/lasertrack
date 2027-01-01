@@ -250,6 +250,20 @@ PANEL_TAB_X = 80.0
 PANEL_TAB_DEPTH = 10.0      # along Y, into the box
 PANEL_TAB_WIDTH = 14.0      # along X
 PANEL_TAB_THICK = 12 * LINE_WIDTH  # 5.04 along Z, standing on the floor (a wall in the print)
+# Top edges of the panels, held by the top tiles (2026-12-31). Front: the tile
+# has a groove that lowers over the panel's top edge (a lip in front, a stop
+# behind). Back: a stop across the width, and two M3 x 6 through the panel's
+# face into lugs. The tiles print standing, so Z here is in the layer plane
+# (whole lines) and Y is up the print (whole layers).
+PANEL_TOP_GAP = LAYER_HEIGHT        # 0.2 in Y, panel to lip and panel to stop
+PANEL_LIP_DEPTH = 5 * LINE_WIDTH    # 2.10 down from the underside of the top, in front of the panel
+PANEL_LIP_LEAD = 5 * LAYER_HEIGHT   # 1.0 chamfer that guides the panel into the groove
+PANEL_STOP_DEPTH = 7 * LINE_WIDTH   # 2.94 down from the underside of the top, behind the panel
+PANEL_STOP_LAND = 10 * LAYER_HEIGHT # 2.0 along Y at the stop's full depth
+PANEL_TOP_SCREW_X = PANEL_TAB_X     # in line with the bottom screws
+PANEL_TOP_SCREW_Z = 62.5            # counterbore 3 mm inside the panel's top edge; lug clears the jacks
+PANEL_LUG_WIDTH = 24 * LINE_WIDTH   # 10.08 along X
+PANEL_LUG_SOLID = 7 * LAYER_HEIGHT  # 1.4 behind the blind insert hole before the 45 deg ramp
 
 # Feet: four printed bars glued into shallow pockets in the floor.
 FOOT_W = 10.0               # X

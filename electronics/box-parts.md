@@ -18,8 +18,8 @@ means editing its block and rebuilding.
 | Mode switch | Mini toggle switch, SPDT, 6 mm bushing (MTS-102 type) | Front panel beside the knob: TV / CARTRIDGE mode. Body size NOMINAL | `TOGGLE_*` |
 | Fan | 30 x 30 mm 5 V fan on a Pi 4 heatsink, total under 17 mm above the board | Exhausts up through the top grille | `PI_FAN_STACK` |
 | Shell screws (8) | M3 x 35 pan head, hex socket | Up through the floor, columns and plate into the top tiles | `SHELL_SCREW_*` |
-| Panel and board screws | M3 x 6 low pan head (Kyle has these) | Panels (4), button board (4), slot onto risers needs M3 x 8 (4) | — |
-| Heat-set inserts (24) | M3 x 4 (Kyle has these; length to confirm), into 4.0 mm holes | Top-tile tabs (8), slot risers (4), panel tabs (4), button-board posts (4), slot back wall for the slot PCB screws (4). Pi and screen screws thread straight into PLA | `SCREW_MODE`, `INSERT_*` |
+| Panel and board screws | M3 x 6 low pan head (Kyle has these) | Panels (6: four up through the floor, two through the back panel's face), button board (4), slot onto risers needs M3 x 8 (4) | — |
+| Heat-set inserts (26) | M3 x 4 (Kyle has these; length to confirm), into 4.0 mm holes | Top-tile tabs (8), slot risers (4), panel tabs (4), back top tile's panel lugs (2), button-board posts (4), slot back wall for the slot PCB screws (4). Pi and screen screws thread straight into PLA | `SCREW_MODE`, `INSERT_*` |
 | Pi screws | M2.5 x 6 (4) | Pi onto the plate standoffs | `PI_PILOT` |
 | Screen screws | M2 x 5 (4), Kyle has these | Screen onto its posts (its holes are too small for M2.5); blind pilots 4.0 deep | `LCD_PILOT`, `LCD_SCREW_LENGTH` |
 | Feet | Printed, glued in | Or stick-on rubber bumpers | `FOOT_*` |

@@ -69,6 +69,12 @@ done
 r box_tab_back_right --zup $O/box_top_back.stl@$MINT --focus 113,14,35,64 --view bottom
 r box_tab_back_left --zup $O/box_top_back.stl@$MINT --focus -113,14,35,64 --view bottom
 r box_tab_front_right --zup $O/box_top_front.stl@$MINT --focus 113,-45,35,64 --view bottom
+# What holds the panels' top edges: front groove, back stop and screw lugs.
+r box_groove_end --zup $O/box_top_front.stl@$MINT --focus 108,-70,62,36 --view front
+r box_groove_under --zup $O/box_top_front.stl@$MINT --focus 85,-65,66,80 --view bottom
+r box_lug_back --zup $O/box_top_back.stl@$MINT --focus 80,70,60,50 --view back
+r box_lug_under --zup $O/box_top_back.stl@$MINT --focus 80,60,60,50 --view bottom
+r box_back_screw --zup $O/box_back_panel.stl@$WHITE --focus 80,73,56,40 --view back
 r part_button_cap $O/box_button_cap.stl
 r part_knob $O/box_knob.stl
 r part_foot $O/box_foot.stl
@@ -92,6 +98,10 @@ sec x0 box_section_header --focus 0,-24,36,40 --view side       # slot board, du
 sec x0 box_section_front --focus 0,-62,40,40 --view side        # front panel, caps, button board
 sec pi box_section_pi --focus 88,30,40,120 --view side          # Pi under the top curl
 sec screw box_section_screw --focus 105,12,30,40 --view back    # column + plate + tab
+sec x0 box_section_groove --focus 0,-69,66,16 --view side       # front panel edge in the tile's groove
+sec x0 box_section_back_stop --focus 0,70,66,16 --view side     # back panel edge against the stop
+sec panel box_section_panel --focus 80,0,36,165 --view side     # both panels, top and bottom fixings
+sec panel box_section_lug --focus 80,64,62,26 --view side       # back panel top screw hole and lug
 sec slot box_section_slot --focus 0,-30,45,150 --view front     # across the slot
 sec slot box_section_slot_right --focus 85,-30,38,80 --view front
 

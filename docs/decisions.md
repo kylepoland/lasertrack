@@ -1470,3 +1470,26 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
   the tape. Line up, tape the hinge, then the stencil flips up and down
   between boards.
 - Prints flat, pocket up, nothing bridges; ironing on for top surfaces.
+
+## 2026-12-31: Panels' top edges held by the top tiles
+
+- **Why:** the front and back panels were fixed only at the bottom, by two
+  screws each, and flexed. Kyle had printed the bottom shell, the plate and the
+  front panel, but not the top tiles or the back panel, so the change is only
+  in those three. The other parts' STLs are byte-identical to before.
+- **Front: a groove in the front tile, no screws.** A lip in front (1.9 mm
+  over the panel) and a stop behind hold the top edge both ways, nearly the
+  full width. It needs no front panel reprint and no screw heads on the front.
+  Screw lugs were rejected here: the tile prints on its front end, so a lug's
+  face toward the panel would hang over the plate and need support. The lip
+  prints on the plate and the stop's face is a 45 deg ramp.
+- **Back: a stop across the width plus two M3 x 6 through the panel's face**
+  into inserts in lugs on the back tile, in line with the bottom screws. That
+  tile prints back end up, so the lugs grow from 45 deg ramps and the insert
+  holes are vertical. The stop takes the push of plugging cables in. The heads
+  sit in counterbores in the face that prints down (bridge layers, no support).
+- **Assembly order changes:** the front panel goes on before the front tile,
+  which lowers over it, and the tile must come off before the panel does. The
+  back panel can still go on last and come off by itself.
+- `PANEL_TOP_GAP` (0.2) sets the play at both panels. It is a guess until
+  printed; lower it if the front panel rattles.

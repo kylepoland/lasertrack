@@ -17,7 +17,9 @@ Parts and how they print (all matte PLA, 0.20 mm layers):
                        side's two screws share one solid tab: on the back tile
                        it runs down to the plate; on the front tile (whose
                        print face meets the front panel) it ends in a 45 deg
-                       ramp. Use a brim.
+                       ramp. Use a brim. The panels' top edges are held here
+                       too: every face that would hang over the plate is a
+                       45 deg ramp, so none of it needs support.
   bottom               Bottom shell. Prints FLOOR-DOWN: the lowest part of the
                        side curl is a 45 deg facet, so the curl never overhangs
                        more than 45 deg. Screw columns rise from the floor;
@@ -37,8 +39,11 @@ Pi go on the plate. The slot board's J1 (to the Pi) and J2 (programmer)
 headers point down; their dupont plugs reach through the plate opening. Top tiles sit
 on the plate. The bottom shell goes under, and eight M3 x 35 screws from
 underneath pass up through its columns and the plate into the top tiles'
-tabs, clamping all three. The panels drop into the ends and are held by two
-M3 x 6 each, up through the floor into a tab.
+tabs, clamping all three. The panels are held at the bottom by two M3 x 6
+each, up through the floor into a tab. At the top, the front tile has a groove
+that lowers over the front panel's edge, so FIT THE FRONT PANEL BEFORE THE
+FRONT TILE. The back panel's top edge rests against a stop on the back tile and
+takes two M3 x 6 through its face; it can go on last and come off by itself.
 
 Run (from cad/):  uv run python models/box.py
 Outputs to cad/out/: box_<part>.step/.stl (printed parts, in assembly
@@ -232,6 +237,58 @@ def tile_tab(sx, ys, y_plate=None):
     return tab
 
 
+def under_top(pts, x0=-HW, x1=HW):
+    """A bar along X with cross-section pts (y, z), hung from the underside of
+    the top: trimmed to the shell's inside, 0.5 sunk into it so they fuse. At
+    the side curls it runs out into the curve."""
+    bar = extrude(Plane.YZ.offset(x0) * make_face(Polyline(*pts, close=True)), x1 - x0)
+    ys = [y for y, _ in pts]
+    return bar & xz_prism(offset(OUTER, -(WALL - 0.5)), min(ys) - 1, max(ys) + 1)
+
+
+def front_panel_groove():
+    """Lip in front of the front panel's top edge and a stop behind it. Prints
+    with +Y up: the lip starts on the plate; the stop's face toward the panel
+    is a 45 deg ramp, set so the panel's top edge meets it PANEL_TOP_GAP back."""
+    up = TOP_IN + 1
+    zl, yl, c = TOP_IN - p.PANEL_LIP_DEPTH, FP_FRONT - p.PANEL_TOP_GAP, p.PANEL_LIP_LEAD
+    lip = under_top([(-HD, up), (-HD, zl), (yl - c, zl), (yl, zl + c), (yl, up)])
+    d = p.PANEL_STOP_DEPTH
+    ys = FP_BACK + p.PANEL_TOP_GAP - FC       # ramp at the shell; the panel edge is FC lower
+    ye = ys + d + p.PANEL_STOP_LAND
+    return lip + under_top([(ys, up), (ys, TOP_IN), (ys + d, TOP_IN - d), (ye, TOP_IN - d), (ye, up)])
+
+
+BACK_STOP_Y = BP_INNER - p.PANEL_TOP_GAP      # face of the back tile's stop and lugs
+PANEL_CB_FLOOR = p.PANEL_THICK - p.COUNTERBORE_DEPTH            # panel left under the screw head
+PANEL_TOP_REACH = p.SCREW_LENGTH - PANEL_CB_FLOOR - p.PANEL_TOP_GAP   # screw into the lug
+PANEL_LUG_Z = p.PANEL_TOP_SCREW_Z - M3_POST_OD / 2              # underside of the lugs
+
+
+def panel_top_screws():
+    """(x, z) of the back panel's two top screws."""
+    return [(sx * p.PANEL_TOP_SCREW_X, p.PANEL_TOP_SCREW_Z) for sx in (-1, 1)]
+
+
+def back_panel_stop():
+    """Stop across the width behind the back panel's top edge, with two lugs
+    for its top screws. Prints with +Y up: 45 deg ramps below, and the faces
+    that meet the panel (and the insert holes) on top."""
+    up, y = TOP_IN + 1, BACK_STOP_Y
+
+    def bar(z, land, x0=-HW, x1=HW):
+        return under_top([(y, up), (y, z), (y - land, z), (y - land - (TOP_IN - z), TOP_IN),
+                          (y - land - (TOP_IN - z), up)], x0, x1)
+
+    stop = bar(TOP_IN - p.PANEL_STOP_DEPTH, p.PANEL_STOP_LAND)
+    depth = m3_blind_depth(PANEL_TOP_REACH)
+    for x, z in panel_top_screws():
+        stop += bar(PANEL_LUG_Z, depth + p.PANEL_LUG_SOLID, x - p.PANEL_LUG_WIDTH / 2, x + p.PANEL_LUG_WIDTH / 2)
+    for x, z in panel_top_screws():
+        stop -= ycyl(x, z, y - depth, y + 1, p.M3_HOLE)
+    return stop
+
+
 def make_top(y0, y1, solid_to_plate=False):
     tile = xz_prism(TOP_PROFILE, y0, y1)
     ys = [y for y in p.SHELL_SCREW_Y if y0 < y < y1]
@@ -241,7 +298,7 @@ def make_top(y0, y1, solid_to_plate=False):
 
 
 def make_top_front():
-    tile = make_top(-HD, Y_SPLIT)
+    tile = make_top(-HD, Y_SPLIT) + front_panel_groove()
     nx = sl.X_OUT + FC
     tile -= box(-nx, nx, SLOT_FRONT_Y - FC, Y_SPLIT + 1, TOP_IN - 1, H + 1)
     return tile
@@ -259,7 +316,7 @@ def grille_slots():
 
 
 def make_top_back():
-    tile = make_top(Y_SPLIT + p.TILE_GAP, HD, solid_to_plate=True) - grille_slots()
+    tile = make_top(Y_SPLIT + p.TILE_GAP, HD, solid_to_plate=True) + back_panel_stop() - grille_slots()
     # The right-hand tab runs over a Pi standoff: notch it, teardrop roof up (+Y).
     d = p.PI_STANDOFF_OD + 2 * FC
     return tile - union([teardrop_z(x, y, PT - 1, PI_ZB, d) for x, y in pi_holes()])
@@ -519,6 +576,8 @@ def make_back_panel():
     panel -= box(p.PI_X0, PI_X1, BP_INNER - 1, BP_OUTER + 1, PI_ZT - 0.5, PI_ZT + p.PI_PORT_HEIGHT + 1.0)
     panel -= ycyl(p.DC_JACK_X, z, BP_INNER - 1, BP_OUTER + 1, p.DC_JACK_HOLE)
     panel -= ycyl(p.AV_JACK_X, z, BP_INNER - 1, BP_OUTER + 1, p.AV_JACK_HOLE)
+    for x, z in panel_top_screws():      # counterbored in the outside face, which prints down
+        panel -= Pos(x, BP_OUTER, z) * Rot(90, 0, 0) * counterbore_up(0, 0, p.PANEL_THICK + 1)
     panel += panel_tabs(BP_INNER, -1)
     return panel
 
@@ -700,10 +759,34 @@ def check(parts, placed, bought):
     pthread = p.SCREW_LENGTH - cb_floor
     print(f"panel screws M3 x {p.SCREW_LENGTH:.0f}: {pthread:.1f} into the {p.PANEL_TAB_THICK:.2f} tab")
     assert pthread < p.PANEL_TAB_THICK - 0.5
+    # Panels' top edges.
+    panel_top = TOP_IN - FC
+    grip = panel_top - (TOP_IN - p.PANEL_LIP_DEPTH)
+    lip_t = p.FRONT_PANEL_INSET - p.PANEL_TOP_GAP
+    print(f"front panel top edge: {grip:.2f} into the groove, lip {lip_t:.1f} thick, "
+          f"{p.PANEL_TOP_GAP:.1f} gap each side")
+    assert grip - p.PANEL_LIP_LEAD >= 0.8, "groove lip barely covers the panel"
+    assert abs(lip_t / p.LAYER_HEIGHT - round(lip_t / p.LAYER_HEIGHT)) < 1e-6, "groove lip not whole layers"
+    lug = m3_blind_depth(PANEL_TOP_REACH)
+    print(f"back panel top screws M3 x {p.SCREW_LENGTH:.0f} at x +/-{p.PANEL_TOP_SCREW_X:.0f}, z {p.PANEL_TOP_SCREW_Z}: "
+          f"{PANEL_CB_FLOOR:.1f} panel under the head, {PANEL_TOP_REACH:.1f} into a {lug:.1f} blind hole; "
+          f"lug underside z {PANEL_LUG_Z:.2f}")
+    assert PANEL_TOP_REACH >= 3.0 and PANEL_TOP_REACH <= lug - 0.5, "back panel top screw length off"
+    assert panel_top - (p.PANEL_TOP_SCREW_Z + p.COUNTERBORE_DIA / 2) >= 2, "top screw too near the panel's edge"
+    for name in ("top_front", "top_back", "back_panel"):
+        assert len(parts[name].solids()) == 1, f"{name} is not one solid"
+    # The tiles go on from above with both panels already fitted.
+    for name in ("top_front", "top_back"):
+        for dz in (0.5, 1, 2, 3, 5, 10, 20):
+            for other in ("front_panel", "back_panel"):
+                v = overlap(Pos(0, 0, dz) * parts[name], parts[other])
+                assert v < 1e-2, f"{name} hits {other} when lifted {dz} mm ({v:.3f} mm^3)"
+    print("top tiles lower over both fitted panels without touching")
     # What the M3 screws thread into, and the wall left round each hole.
     walls = {"top-tile tab": p.SHELL_SCREW_X - TAB_X_IN - p.M3_HOLE / 2,
              "slot riser": (p.RISER_OD - p.M3_HOLE) / 2,
              "panel tab": min(p.PANEL_TAB_WIDTH, p.PANEL_TAB_DEPTH) / 2 - p.M3_HOLE / 2,
+             "back panel lug": min(M3_POST_OD, p.PANEL_LUG_WIDTH) / 2 - p.M3_HOLE / 2,
              "button-board post": (M3_POST_OD - p.M3_HOLE) / 2}
     kind = f"M3 x {p.INSERT_LENGTH:.0f} inserts in {p.M3_HOLE} holes" if p.SCREW_MODE == "insert" \
         else f"{p.M3_HOLE} pilots (screws into PLA)"
@@ -714,7 +797,7 @@ def check(parts, placed, bought):
           f"button post {bd:.1f} of {BUTTON_BOARD_Y - FP_BACK:.1f} (screw reaches {BUTTON_REACH:.1f})")
     assert rd < SLOT_BASE_Z - PT - 1 and bd < BUTTON_BOARD_Y - FP_BACK - 1
     if p.SCREW_MODE == "insert":
-        assert p.INSERT_LENGTH <= min(thread, pthread) + 0.5, "screws barely reach into the inserts"
+        assert p.INSERT_LENGTH <= min(thread, pthread, PANEL_TOP_REACH) + 0.5, "screws barely reach into the inserts"
         assert p.INSERT_LENGTH < min(p.TILE_TAB_THICK, p.PANEL_TAB_THICK), "insert longer than its tab"
     rs = p.COUNTERBORE_DIA / 2
     s = math.sqrt(0.5)
@@ -837,6 +920,7 @@ def export_all(parts, loose, placed, bought):
         "x0": ((0.05, 0, 0), (1, 0, 0)),                          # keep x < 0: slot, J1 header
         "pi": ((PI_CX, 0, 0), (1, 0, 0)),                         # keep x < Pi centre
         "screw": ((0, p.SHELL_SCREW_Y[2] + 0.05, 0), (0, 1, 0)),  # keep y < a screw
+        "panel": ((p.PANEL_TAB_X, 0, 0), (1, 0, 0)),              # keep x < the right panel screws
         "slot": ((0, p.SLOT_CENTER_Y + 0.05, 0), (0, -1, 0)),     # keep y > slot centre
     }
     for cname, (origin, normal) in cuts.items():
