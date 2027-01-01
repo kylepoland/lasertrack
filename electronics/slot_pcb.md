@@ -27,7 +27,7 @@ unlabelled.
 | P2 | −21 | GND | Pi GND | |
 | P3 | −7 | POGO_TX | Pi TXD (GPIO 14) via 1 kΩ | |
 | P4 | +7 | POGO_RX | Pi RXD (GPIO 15) via 1 kΩ | 100 kΩ pull-up to Pi 3.3 V; SENSE via 10 kΩ |
-| P5 | +21 | POGO_SWIO | WCH-LinkE SWIO via 1 kΩ (R6) | The LinkE is always powered: 1 kΩ limits what it can push into an unpowered cartridge. If programming fails through 1.1 kΩ in total, R6 drops to 100 Ω or 0 Ω (`board-testing.md`) |
+| P5 | +21 | POGO_SWIO | WCH-LinkE SWIO via 330 Ω (R6) | The LinkE is always powered: R6 limits what it can push into an unpowered cartridge. It was 1 kΩ until 2026-12-31, when the LinkE couldn't find the chip through it; 330 Ω works (`board-testing.md`, step 7). Below 330 Ω, only connect the LinkE while the cartridge is powered |
 | P6 | +35 | 3V3_CART | U2 AP2112K-3.3 fed from 5V_CART (after U1) | Off until PWR_EN: U2's enable is tied to its own input, so it turns on and off with U1. Shares U1's current limit and never leads the 5 V rail. R9 10 kΩ bleeds it to 0 V when off |
 
 ## J1 — to the Raspberry Pi (2.54 mm header, dupont wires)

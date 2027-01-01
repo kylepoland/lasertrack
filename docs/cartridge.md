@@ -150,7 +150,8 @@ switch; the 3.3 V regulator runs from that switched 5 V, so 3.3 V never leads
 5 V. Power never arrives before ground on insertion, so all pins can be the
 same height. On removal ground can leave first (5V and GND share one end, so
 a tilted pull lifts them first); the cartridge's ground current then returns
-through the data lines, which the box's 1 kΩ series resistors limit.
+through the data lines, which the box's series resistors limit (1 kΩ on TX and
+RX, 330 Ω on SWIO).
 
 ## Cartridge PCB parts
 
@@ -300,8 +301,8 @@ extra for countersinks.
   polyfuse on the Pi's 5 V (backup); a TPS2553 current-limited switch for the
   cartridge's 5 V (about 0.6 A limit, soft start) with a 10 kΩ bleed; an
   AP2112K-3.3 regulator for the cartridge's 3.3 V, fed from that switched 5 V
-  (its enable tied to its input), with a 10 kΩ bleed; 1 kΩ in series with the Pi's TX, RX and the
-  LinkE's SWIO; a 100 kΩ pull-up and 10 kΩ sense line on RX for presence;
+  (its enable tied to its input), with a 10 kΩ bleed; 1 kΩ in series with the Pi's TX and RX,
+  and 330 Ω with the LinkE's SWIO; a 100 kΩ pull-up and 10 kΩ sense line on RX for presence;
   headers to the Pi (GPIO 14/15 UART, GPIO 23 power enable, GPIO 24 sense)
   and to the WCH-LinkE.
 - Contact happens as the cartridge lands on the floor, at the same moment as
@@ -342,7 +343,7 @@ known failure point); a 2.54 mm pin strip (could bridge pads).
   (`gpio=24=ip,pn`), enable the UART on GPIO 14/15 with the serial console
   off, and follow the power sequence in `electronics/slot_pcb.md`.
 - When parts arrive: check the WCH-LinkE's idle SWIO voltage with a meter
-  (only matters a little now that the slot has 1 kΩ in series).
+  (only matters a little now that the slot has 330 Ω in series).
 - Routing for the LED wires inside the cartridge shell.
 - Check one pin with calipers when they arrive.
 - Cartridge firmware: a PlatformIO project in `firmware/` (ch32v003fun

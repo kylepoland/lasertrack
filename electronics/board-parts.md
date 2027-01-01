@@ -40,8 +40,9 @@ Contact pads, spare power pads (J5) and solder jumpers (JP2, JP3) are copper on 
 | 1 | C1 | 10 µF capacitor, X5R or X7R, 16 V preferred (10 V min), 0603 | Samsung CL10A106MO8NQNC (16 V), LCSC C92487 | On 5 V: a 16 V part keeps more of its capacitance there |
 | 3 | C3, C4, C5 | 1 µF capacitor, X5R or X7R, 16 V preferred (10 V min), 0402 | Samsung CL05A105KA5NQNC (25 V), LCSC C52923 | Two of the three sit on 5 V |
 | 2 | R1, R4 | 100 kΩ resistor, 1%, 0402 | UNI-ROYAL 0402WGF1003TCE, LCSC C25741 |  |
-| 3 | R2, R3, R6 | 1 kΩ resistor, 1%, 0402 | UNI-ROYAL 0402WGF1001TCE, LCSC C11702 |  |
+| 2 | R2, R3 | 1 kΩ resistor, 1%, 0402 | UNI-ROYAL 0402WGF1001TCE, LCSC C11702 |  |
 | 3 | R5, R8, R9 | 10 kΩ resistor, 1%, 0402 | UNI-ROYAL 0402WGF1002TCE, LCSC C25744 |  |
+| 1 | R6 | 330 Ω resistor, 1%, 0402 | UNI-ROYAL 0402WGF3300TCE, LCSC C25104 |  |
 | 1 | R7 | 43.2 kΩ resistor, 1%, 0402 (E96 value) | YAGEO RC0402FR-0743K2L, LCSC C137980 | Sets U1's current limit, about 0.6 A: must be 1% |
 
 Mounting holes take the M3 low pan heads Kyle already has.
@@ -54,6 +55,6 @@ Mounting holes take the M3 low pan heads Kyle already has.
 | WCH-LinkE programmer | About $8, not stocked by LCSC: WCH's official AliExpress store or Amazon. Programs cartridges through the slot's J2 |
 | Dupont jumper wires, female-female | 7 for the Pi header, 2 for the LinkE |
 | JST SH cables | Pre-made 3-pin SH cables, 200 mm, connector on one end (XYECONN XY-SH1.0-28B-200-DD3-3A, LCSC C22459246) |
-| Spare resistors for programming bring-up | 0402, about 10 each: **100 Ω** (extra, beyond the cartridge's three) and **0 Ω** (UNI-ROYAL 0402WGF0000TCE, LCSC C17168); spare 330 Ω come with the cartridge's order. Swapped into the slot's R6, 330 then 100 then 0 Ω, if the WCH-LinkE won't connect through 1 kΩ (`board-testing.md`, step 7) |
+| Spare resistors for programming bring-up (optional) | 0402: **100 Ω** and **0 Ω** (UNI-ROYAL 0402WGF0000TCE, LCSC C17168), for the slot's R6 if a WCH-LinkE won't connect through 330 Ω. 330 Ω worked on the first board (`board-testing.md`, step 7) |
 | Stencil (with the PCB order) | Cartridge only: top side, 0.10 mm steel, 150 x 100 mm (`pcb-order-checklist.md`). The slot gets paste from a syringe |
 | Assembly supplies | Solder paste, hot plate, isopropyl alcohol for cleaning flux off the gold pads, a loupe. The cartridge's QFN can't be done with an iron alone (`assembly.md`) |

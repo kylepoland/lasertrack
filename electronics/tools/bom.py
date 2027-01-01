@@ -158,10 +158,9 @@ def main():
            "| WCH-LinkE programmer | About $8, not stocked by LCSC: WCH's official AliExpress store or Amazon. Programs cartridges through the slot's J2 |",
            "| Dupont jumper wires, female-female | 7 for the Pi header, 2 for the LinkE |",
            "| JST SH cables | Pre-made 3-pin SH cables, 200 mm, connector on one end (XYECONN XY-SH1.0-28B-200-DD3-3A, LCSC C22459246) |",
-           "| Spare resistors for programming bring-up | 0402, about 10 each: **100 Ω** (extra, beyond the "
-           "cartridge's three) and **0 Ω** (UNI-ROYAL 0402WGF0000TCE, LCSC C17168); spare 330 Ω come with the cartridge's order. Swapped into the "
-           "slot's R6, 330 then 100 then 0 Ω, if the WCH-LinkE won't connect through 1 kΩ "
-           "(`board-testing.md`, step 7) |",
+           "| Spare resistors for programming bring-up (optional) | 0402: **100 Ω** and **0 Ω** (UNI-ROYAL 0402WGF0000TCE, "
+           "LCSC C17168), for the slot's R6 if a WCH-LinkE won't connect through 330 Ω. 330 Ω worked on the first "
+           "board (`board-testing.md`, step 7) |",
            "| Stencil (with the PCB order) | Cartridge only: top side, 0.10 mm steel, 150 x 100 mm (`pcb-order-checklist.md`). "
            "The slot gets paste from a syringe |",
            "| Assembly supplies | Solder paste, hot plate, isopropyl alcohol for cleaning flux off the gold pads, "

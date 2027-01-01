@@ -190,8 +190,9 @@ def slot_groups():
         R("R3", "1k", "PI_RXD", "POGO_RX"),
         R("R4", "100k", "POGO_RX", "+3V3_PI", note="Pull-up: high = empty slot"),
         R("R5", "10k", "POGO_RX", "SENSE", note="Pi reads presence here (low = cartridge in, power off)"),
-        R("R6", "1k", "LINK_SWIO", "POGO_SWIO",
-          note="Limits current into an unpowered cartridge from the always-on WCH-LinkE"),
+        R("R6", "330", "LINK_SWIO", "POGO_SWIO",
+          note="Limits current into an unpowered cartridge from the always-on WCH-LinkE. "
+               "Was 1k: the LinkE could not find the chip through it (2026-12-31)"),
     ]
     return [("Pogo pins (6x Mill-Max 0906-2)", pins), ("Connectors to the Pi and programmer", headers),
             ("Power: fuse, 5 V switch, 3.3 V regulator", power), ("Signals and presence", signals)]

@@ -1493,3 +1493,14 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
   back panel can still go on last and come off by itself.
 - `PANEL_TOP_GAP` (0.2) sets the play at both panels. It is a guess until
   printed; lower it if the front panel rattles.
+
+## 2026-12-31: Slot R6 (SWIO) 1 kΩ → 330 Ω
+
+- **Why:** on the first boards the WCH-LinkE never found the cartridge's chip
+  through 1 kΩ, at any speed. With R6 bypassed it answered, and with 330 Ω
+  fitted it read the chip 14 times out of 14 at all three speeds.
+- 330 Ω still limits what the always-on LinkE can push into an unpowered
+  cartridge (roughly 6 mA at 3.3 V with the cartridge's own 100 Ω), so the LinkE can stay
+  plugged in. Lower values would need it connected only while the cartridge has
+  power, so 100 Ω and 0 Ω were not tried.
+- Only the value changes, not the copper, so the Gerbers stay valid.
