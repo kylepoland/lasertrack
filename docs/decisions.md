@@ -1504,3 +1504,16 @@ Kyle's lineup, replacing the test channels 3 (Movies) and 4 (all of TV):
   plugged in. Lower values would need it connected only while the cartridge has
   power, so 100 Ω and 0 Ω were not tried.
 - Only the value changes, not the copper, so the Gerbers stay valid.
+
+## 2026-12-31: Cartridge firmware uses ch32fun and a Makefile, not PlatformIO
+
+- **Why:** ch32fun supports the CH32V006 directly, and `minichlink`, which
+  already reads and writes the chip through the slot, is part of it.
+  PlatformIO would add a layer for nothing. Replaces the 2026-11-16 choice for
+  the cartridge.
+- **Built on the Mac, flashed by the Pi.** The compiler is large, so it stays
+  off the Pi's SD card. ch32fun is fetched at a pinned commit, not committed.
+- **Serial port: `miniuart-bt`.** GPIO 14/15 get the Pi's better UART
+  (`/dev/ttyAMA0`), which doesn't depend on the core clock; Bluetooth moves to
+  the basic one (nothing is paired). Linux's serial login console is removed.
+  Set by `software/install/setup_pi.sh uart`.

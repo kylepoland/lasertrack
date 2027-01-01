@@ -18,7 +18,7 @@ requirements; ask.
 | Folder | Contents |
 |---|---|
 | `cad/` | build123d (Python) models. `params.py` holds every shared dimension. |
-| `firmware/` | PlatformIO project (not created yet). |
+| `firmware/` | Cartridge programs (C, ch32fun + Makefile), built on the Mac, flashed through the Pi. See its README. |
 | `software/` | Python for the Raspberry Pi: the LaserTrack daemon, Pi setup scripts. See its README. |
 | `electronics/` | Pin-map tables in Markdown for the box wiring; KiCad projects for the cartridge PCB and slot pogo-pin board. |
 | `docs/` | `product.md` is the product brief; `cartridge.md` the cartridge PCB, pads and pogo pins; `decisions.md` logs what was decided and why. |

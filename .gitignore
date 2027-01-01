@@ -8,9 +8,6 @@ __pycache__/
 # CAD outputs are regenerated from code
 cad/out/
 
-# PlatformIO
-firmware/.pio/
-
 # KiCad backups
 *-backups/
 *.kicad_prl
@@ -26,3 +23,11 @@ fp-info-cache
 # KiCad local history snapshots
 .history/
 ~*.lck
+
+# Cartridge firmware: ch32fun is fetched by the Makefile; the rest is built
+firmware/ch32fun/
+firmware/*/*.bin
+firmware/*/*.elf
+firmware/*/*.hex
+firmware/*/*.lst
+firmware/*/*.map

@@ -9,6 +9,7 @@
 #   bash install/setup_pi.sh fs42             clone and install FieldStation42
 #   bash install/setup_pi.sh app              LaserTrack venv, config, mpv.conf, services
 #   bash install/setup_pi.sh output composite|hdmi   choose the TV output (reboot after)
+#   bash install/setup_pi.sh uart             serial port to the cartridge on GPIO 14/15 (reboot after, cartridge out)
 set -euo pipefail
 
 NAS_HOST="${NAS_HOST:-192.168.1.157}"
@@ -139,6 +140,21 @@ step_output() {
   echo "Reboot to apply: sudo reboot"
 }
 
+step_uart() {
+  local cfg="$BOOT/config.txt" cmd="$BOOT/cmdline.txt"
+  say "Cartridge serial port: /dev/ttyAMA0 on GPIO 14/15"
+  sudo cp -n "$cfg" "$cfg.lasertrack.bak"; sudo cp -n "$cmd" "$cmd.lasertrack.bak"
+  # miniuart-bt        gives GPIO 14/15 the Pi's better UART (PL011) and moves
+  #                    Bluetooth to the basic one
+  # gpio=24=ip,pn      SENSE must have no pull (electronics/slot_pcb.md)
+  # The login console must go, or Linux would talk to the cartridge.
+  sudo sed -i '/^# >>> lasertrack uart/,/^# <<< lasertrack uart/d' "$cfg"
+  printf '# >>> lasertrack uart\n[all]\nenable_uart=1\ndtoverlay=miniuart-bt\ngpio=24=ip,pn\n# <<< lasertrack uart\n' | sudo tee -a "$cfg" >/dev/null
+  sudo sed -i -E 's/console=(serial0|ttyAMA0|ttyS0),[0-9]+ ?//g' "$cmd"
+  sed -n '/^# >>> lasertrack uart/,$p' "$cfg"; cat "$cmd"
+  echo "Take the cartridge out, then reboot to apply: sudo reboot"
+}
+
 case "${1:-}" in
   all)
     step_base
@@ -150,5 +166,6 @@ case "${1:-}" in
   fs42) step_fs42 ;;
   app) step_app ;;
   output) step_output "${2:-}" ;;
-  *) sed -n '2,13p' "$0"; exit 1 ;;
+  uart) step_uart ;;
+  *) sed -n '2,14p' "$0"; exit 1 ;;
 esac

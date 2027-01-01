@@ -346,5 +346,5 @@ known failure point); a 2.54 mm pin strip (could bridge pads).
   (only matters a little now that the slot has 330 Ω in series).
 - Routing for the LED wires inside the cartridge shell.
 - Check one pin with calipers when they arrive.
-- Cartridge firmware: a PlatformIO project in `firmware/` (ch32v003fun
-  toolchain or WCH's SDK). The box protocol: ID, LED commands, storage, updates.
+- Cartridge firmware: in `firmware/`, with ch32fun and a Makefile (a
+  bring-up test exists). The box protocol: ID, LED commands, storage, updates.

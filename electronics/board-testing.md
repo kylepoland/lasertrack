@@ -84,20 +84,18 @@ over USB.
 WCH-LinkE on J2 (GND, SWIO). Turn PWR_EN on first, then flash a blink
 program that toggles D1 on PC3.
 
-The programming wire runs through 1 kΩ (slot R6) + 100 Ω (cartridge R3),
-plus dupont wires and a pogo contact. WCH's single-wire link may or may not
-like that much resistance. If the LinkE can't find the chip:
+The programming wire runs through 330 Ω (slot R6) + 100 Ω (cartridge R3),
+plus dupont wires and a pogo contact. R6 was 1 kΩ on the first slot board and
+the LinkE never found the chip through it; 330 Ω works (results below). If the
+LinkE can't find the chip:
 
-1. Try a slower programming speed in the flashing tool.
-2. Swap **slot R6** for a smaller value, one step at a time:
-   **330 Ω** (spares from the cartridge's R6/R7 order), then **100 Ω**, then
-   **0 Ω**. The 100 Ω and 0 Ω spares are on `board-parts.md`.
-3. Below 330 Ω, **only connect or power the LinkE while the cartridge is
-   powered.** R6 exists to limit the current the always-on LinkE pushes into
-   an unpowered cartridge's pin. With 100 Ω or 0 Ω, that current can exceed
-   what the chip's pin tolerates.
-
-Record which R6 value worked, and change `boards.py` to match.
+1. Check R6 is 330 Ω, not 1 kΩ: J2 SWIO to P5, unpowered.
+2. Skip R6 as a test: with cartridge power on, touch the LinkE's SWDIO wire to
+   P5's joint. If the chip answers, the cartridge is good.
+3. If R6 has to go to **100 Ω** or **0 Ω**, **only connect or power the LinkE
+   while the cartridge is powered.** R6 exists to limit the current the
+   always-on LinkE pushes into an unpowered cartridge's pin, and that low it
+   can exceed what the pin tolerates.
 
 ## 8. UART
 
@@ -110,4 +108,45 @@ and each insertion (SENSE low, power on, answer).
 
 | Date | Board | Step | Reading / outcome |
 |---|---|---|---|
-| | | | |
+| 2026-12-31 | Cartridge 1 (U2 fitted) | 1 | No shorts: 3V3 to GND 1.5 MΩ, TX and SWIO to GND about 2.5 MΩ, 5V to GND not a short. Diode mode, red on GND: 3V3 0.45 V, TX and SWIO 0.6 V |
+| 2026-12-31 | Slot 1 | 4 | Pass, powered from the Pi. P1 and P6 correct with PWR_EN high (Kyle's meter). The fall to 0 V was not reported |
+| 2026-12-31 | Slot 1 + cartridge 1 | 5 | Pass: SENSE high when empty, low with the cartridge in (100 of 100 samples), also with the Pi's RXD pull-up on. Powered 10 s with no Pi undervoltage |
+| 2026-12-31 | Slot 1 + cartridge 1 | 7 | **Fail: the WCH-LinkE (firmware 2.23, on the Pi) finds no chip**, at 400 kHz, 4 MHz and 6 MHz, and across 12 power cycles. R6 is still 1 kΩ |
+| 2026-12-31 | Slot 1 + cartridge 1 | 7 | **Pass with R6 bypassed**: CH32V006, 62 KB flash, read protection off, ID `45-d3-ab-cd-af-14-bd-74` |
+| 2026-12-31 | Slot 1 (R6 now 330 Ω) + cartridge 1 | 7 | **Pass, chip read through J2**: 14 of 14 reads, same ID, at 400 kHz, 4 MHz and 6 MHz |
+| 2026-12-31 | Slot 1 (R6 330 Ω) + cartridge 1 | 7 | **Pass, flashed through J2**: `firmware/cartridge_test` written and read back identical (the chip was blank before). It runs: HELLO lines with the right ID arrive on the Pi's RXD once a second. D1 not looked at (closed shell) |
+| 2026-12-31 | Slot 1 (R6 330 Ω) + cartridge 1 | 8 | **Pass, UART both ways** at 115200 on `/dev/ttyAMA0`: right ID, 1000 of 1000 pings (slowest 14 ms), no receive errors or garbled lines, 20 of 20 power cycles restarted cleanly with 0.8 s off |
+| 2026-12-31 | Slot 1 (R6 330 Ω) + cartridge 1 | 8 | **Pass, hot-plug**: pulled and reinserted 5 times while powered; each removal was noticed and each return answered with the same ID after a clean power-on. No Pi undervoltage |
+
+### Where step 7 stands (2026-12-31)
+
+The path LinkE wire, J2, R6, P5, cartridge pad is connected: with a weak Pi
+pull-up on it, SWIO reads low with cartridge power off and high with it on, the
+same as TX. U2 is on that line, so this proves nothing about R3 or the chip.
+Next, in order:
+
+1. Done: U1's pin 1 dot matches the silkscreen mark; no bridges visible on the
+   three sides in Kyle's photo. SWIO pad to R3's chip end 100 Ω, R3's chip end to
+   pin 15 0.3 Ω, R3's chip end to GND in the MΩ. A joint hidden under the chip
+   can't be ruled out this way. (Positions: `swio_probe_points.png`.)
+2. Done, **and it worked**: with the LinkE's SWDIO wire touched to P5's joint
+   (skipping R6), the chip answered 3 times, at 400 kHz and 4 MHz, with the same
+   ID each time. With R6's 1 kΩ in the path it never answered, so 1 kΩ is too
+   much. The cartridge and its chip are good.
+3. Done: slot R6 swapped to 330 Ω, and the chip reads every time through J2.
+   `boards.py` now says 330 Ω.
+
+Still to do: the boot back-feed measurement (step 6), seeing D1 blink, and the
+LED outputs (not tested).
+
+### Testing from the Pi
+
+- Set the pins after every boot, with cartridge power off:
+  `pinctrl set 14,15,24 ip pn && pinctrl set 23 op dl`. **GPIO 15's pull matters
+  too:** with the UART off it defaults to a pull-down (about 50 kΩ), which
+  against the 100 kΩ pull-up R4 leaves an empty slot near 1.1 V, so it can
+  read as "cartridge present".
+- Cartridge power: `pinctrl set 23 op dh` (on), `pinctrl set 23 op dl` (off).
+- `minichlink` is built on the Pi in `~/ch32fun/minichlink`. With cartridge
+  power on: `./minichlink -C linke -i`. The copy in `minichlink-slowtest` also
+  takes `LT_SPEED` (3 = 400 kHz, 2 = 4 MHz, 1 = 6 MHz).
